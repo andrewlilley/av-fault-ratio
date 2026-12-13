@@ -38,9 +38,9 @@
 
 \title{Who Hits Whom? Measuring the Safety of\\ Automated Vehicles without Counting Miles\thanks{Affiliations and acknowledgments to be added. The crash narratives were classified by a large language model that applied the written rubric in the replication package, and AI tools assisted in drafting; see Section 3. The data, the code and every classification are in the replication package.}}
 % Authors in one row. Affiliations go on the second row, under each name, once they are known.
-\author{\begin{tabular}{@{}c@{\hspace{1.5em}}c@{\hspace{1.5em}}c@{\hspace{1.5em}}c@{}}
-Andrew Lilley & Matthew Lilley & Gianluca Rinaldi & Allen Zhang \\
-% \normalsize Affiliation & \normalsize Affiliation & \normalsize Affiliation & \normalsize Affiliation
+\author{\begin{tabular}{@{}c@{\hspace{1.5em}}c@{\hspace{1.5em}}c@{}}
+Andrew Lilley & Matthew Lilley & Gianluca Rinaldi \\
+% \normalsize Affiliation & \normalsize Affiliation & \normalsize Affiliation
 \end{tabular}}
 \date{December 2026}
 
@@ -67,7 +67,7 @@ In this paper we propose a measure of relative safety which requires neither mil
 
 This approach follows \citet{levittporter}, who infer the relative risk of drinking drivers from the mix of drinking and sober drivers in two-car fatal crashes, without observing how many drinking drivers are on the road. Since they could not observe which driver caused each crash, they required two equations to recover two unknowns. We observe a description of each crash from which fault can be classified, and so require only one. The same ratio is known in the traffic engineering literature as quasi-induced exposure \citep{thorpe,carr,stamatiadis}.
 
-We use reports filed under the Standing General Order of the National Highway Traffic Safety Administration. Since mid-2021, the Order has required named firms to report every crash involving a vehicle whose automated driving system was engaged in the preceding 30 seconds. The reports do not record fault, but they do contain a narrative of each crash. We classify fault from the narratives of all \NCoded{} crashes with another motor vehicle for which a narrative is public.
+We use reports filed under the Standing General Order of the National Highway Traffic Safety Administration. Since mid-2021, the Order has required named firms to report every crash involving a vehicle whose automated driving system was engaged in the preceding 30 seconds. (After June 2025, a rule change meant that minor crashes where the automated vehicle was struck are not reportable. This makes the result after June 2025 an upper bound. The ratio is modestly higher after the change, but not statistically significant once controlling for the vehicle mix.) The reports do not record fault, but they do contain a narrative of each crash. We classify fault from the narratives of all \NCoded{} crashes with another motor vehicle for which a narrative is public.
 
 We find that automated vehicles are rarely at fault. In the \NAds{} crashes in which the automated system was driving at impact, the system's driving was at fault in \AdsAv{} and the other driver in \AdsOther. The fault ratio is \BaseR, with a 95 percent confidence interval of \BaseRlo{} to \BaseRhi. That is, human drivers cause \BaseHperA{} of these crashes for each one caused by the automated system. Since the reports are written by the firms, we also compute the ratio with every doubtful case counted against them. Specifically, when we count against the automated vehicle every crash in which a passenger opened a door into traffic, every crash with shared fault and every crash we could not classify, the ratio is \UpperR. If we further assume that every narrative withheld by the firms concealed an error by the automated vehicle, the ratio is \ExtremeR.
 
@@ -194,9 +194,9 @@ The second block reports estimates for subsamples. We discuss three of these in 
 
 \textbf{Stationary vehicles.} Two-thirds of these crashes involve an automated vehicle which is stationary, and a stationary vehicle seldom causes a crash. This does not invalidate the comparison, as time spent at a red light or at a curb is exposure, and human drivers are also stationary for part of the time. However, automated vehicles may be stationary more often, or in worse locations. If we keep only the crashes in which the automated vehicle was moving, the ratio is \MovingR{} (\MovingRlo{} to \MovingRhi), and \MovingUpperR{} with every doubtful case added. These estimates are conservative. The benchmark of one applies to all crashes, and among human drivers the moving vehicle is also more often the one at fault. As such, the benchmark for moving vehicles alone is above one.
 
-\textbf{The reporting rule.} For crashes before June 16, 2025, when every crash with any property damage was reportable, the ratio is \PreR. For crashes since that date, it is \PostR. The $p$-value of the difference is \PrePostP. The sign of the difference is consistent with the change in the rule, since minor crashes in which the automated vehicle is struck are no longer in the denominator, although the mix of firms also changed over this period. Fast-track reports, for which the criteria never depended on which vehicle struck the other, give a ratio of \FastR{} over the whole period.
+\textbf{The reporting rule.} For crashes before June 16, 2025, when every crash with any property damage was reportable, the ratio is \PreR. For crashes since that date, it is \PostR. The $p$-value of the difference is \PrePostP. The sign of the difference is consistent with the change in the rule, since minor crashes in which the automated vehicle is struck are no longer in the denominator. However, the mix of vehicles also changed over this period. With the firm held fixed, the difference is not statistically significant ($p=\RuleFirmP$), as we show in Appendix B. Fast-track reports, for which the criteria never depended on which vehicle struck the other, give a ratio of \FastR{} over the whole period.
 
-\textbf{Severity and operators.} Among crashes with a reported injury, the automated system's driving was at fault in \InjuryA{} and the other driver in \InjuryH. With no human operator on board the ratio is \DriverlessR, and with an operator on board but the system driving it is \OnBoardR. For Waymo alone the ratio is \WaymoR{} (\WaymoRlo{} to \WaymoRhi), and for all other firms together it is \NonWaymoR, a comparison which we report in the Appendix.
+\textbf{Severity and operators.} Among crashes with a reported injury, the automated system's driving was at fault in \InjuryA{} and the other driver in \InjuryH. With no human operator on board the ratio is \DriverlessR, and with an operator on board but the system driving it is \OnBoardR. For Waymo alone the ratio is \WaymoR{} (\WaymoRlo{} to \WaymoRhi), and for all other firms together it is \NonWaymoR, a comparison which we report in Appendix A.
 
 \subsection{Reliability of the narratives}
 
@@ -230,7 +230,7 @@ These estimates have clear limitations. They rely on narratives written by the f
 
 Subject to these limitations, we conclude that in an encounter between an automated vehicle and a human driver, the large majority of the crash risk arises from the human driver.
 
-\section*{Appendix. Waymo and All Other Firms}
+\section*{Appendix A. Waymo and All Other Firms}
 \setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}
 
 Waymo accounts for \AdsShareWaymo{} percent of the crashes in which the automated system was driving. As such, the pooled estimate is largely an estimate for one firm. Table A1 reports the results of Table 2 separately for Waymo and for the \NNonWaymoFirms{} other firms.
@@ -247,6 +247,25 @@ When a human operator was driving, the two groups are similar. The fault ratio i
 \footnotesize\setlength{\tabcolsep}{5pt}
 \input{generated/tableA1.tex}
 \tablenote{Crashes with the automated system driving at impact. Rows are defined as in Table 2. Waymo includes crashes reported by another entity which name Waymo as the operating entity. The last row adds passenger doors, shared fault and unclassified crashes to $A$.}
+\end{table}
+
+\section*{Appendix B. The Reporting Rule and the Mix of Vehicles}
+\setcounter{table}{0}\renewcommand{\thetable}{B\arabic{table}}
+
+Until June 16, 2025, a crash with any property damage was reportable. Since that date, a crash on the monthly schedule with damage of \$1,000 or less is reportable only if the automated vehicle was the only vehicle involved, or itself struck something. A minor crash in which the automated vehicle is struck is therefore no longer reported. Since the other driver is at fault in most such crashes, their omission lowers $H$ and raises the fault ratio. As such, the ratio under the new rule is an upper bound on the ratio which the old rule would have given. The public files record only the month of each crash, so we assign each crash to the rule under which it was reported.
+
+Table B1 reports the fault ratio under each rule. For all firms together, the ratio is \PreR{} under the old rule and \PostR{} under the new rule ($p=\PrePostP$). However, the mix of vehicles also changed between the two periods. Waymo's share of crashes is stable, at \RuleWaymoOldPct{} and \RuleWaymoNewPct{} percent, but the composition of the other firms is not. Specifically, the firm which accounts for most of the other firms' errors in Appendix A reports \RuleErrOldN{} of its \ErrFirmN{} crashes under the old rule and \RuleErrNewN{} under the new rule. Its fault ratio is \ErrFirmR, and it accounts for \RuleErrNewA{} of the \PostA{} errors under the new rule. Excluding this firm, the ratio is \RuleExErrOldR{} under the old rule and \RuleExErrNewR{} under the new rule ($p=\RuleExErrP$).
+
+Each firm operates its own vehicles, so we control for the mix of vehicles by holding the firm fixed. Specifically, we test whether the fault share is the same under the two rules within each firm, using an exact conditional test stratified by firm. The common odds ratio between the two rules falls from \RulePooledOR{} to \RuleFirmOR, and the difference is not statistically significant ($p=\RuleFirmP$). Separating only Waymo from all other firms is not sufficient for this purpose ($p=\RuleTwoGroupP$), since the change in the mix occurred among the other firms.
+
+Two limitations apply. First, the ratio remains higher under the new rule within Waymo, at \RuleWaymoOldR{} and \RuleWaymoNewR, although this difference is not statistically significant ($p=\RuleWaymoP$). With \AdsAv{} errors in total, these tests have limited power, and we cannot exclude an effect of the rule of the size which the point estimates suggest. Second, fast-track reports, for which the criteria never depended on which vehicle struck the other, show a similar increase, from \RuleFastOldR{} to \RuleFastNewR{} ($p=\RuleFastP$). This suggests that the increase is not confined to the crashes which the rule affects. We conclude that the ratio is modestly higher under the new rule, but that the difference is not statistically significant once we control for the mix of vehicles. Since any effect of the rule is against the automated vehicle, our pooled estimates are conservative.
+
+\begin{table}[h!]
+\centering
+\caption{The Fault Ratio under the Old and the New Reporting Rule}
+\footnotesize\setlength{\tabcolsep}{5pt}
+\input{generated/tableB1.tex}
+\tablenote{Crashes with the automated system driving at impact, baseline definition. The old rule covers crashes reported under the Order as it stood before June 16, 2025, and the new rule covers crashes reported under the Order as amended on that date. $A$ is the number of crashes with a driving error by the automated vehicle, $H$ the number with the other vehicle at fault, and $R$ the fault ratio. The $p$-values are from Fisher's exact test that the fault share is the same under the two rules. The last row reports an exact conditional test stratified by firm. The firm with the most errors is the firm described in Appendix A.}
 \end{table}
 
 \singlespacing

@@ -3,7 +3,7 @@
 Usage: python3 -I 03_analysis.py <data_dir> <out_dir>
 
 Reads  <data_dir>/incidents.csv, fault_codes_primary.csv, fault_codes_second_coder.csv
-Writes <out_dir>/numbers.tex (LaTeX macros), table1.tex ... table4.tex, tableA1.tex, figure1.pdf,
+Writes <out_dir>/numbers.tex (LaTeX macros), table1.tex ... table4.tex, tableA1.tex, tableB1.tex, figure1.pdf,
        and <data_dir>/analysis_sample.csv (one row per coded crash).
 
 Fault share  s = A / (A + H)   (A: automated vehicle at fault, H: other vehicle at fault)
@@ -240,6 +240,7 @@ put("UpperInv", f"{1/T3['Add crashes that could not be classified']['R']:.0f}")
 put("MovingInv", f"{1/T3['Automated vehicle moving at impact']['R']:.0f}")
 ct = [[T3["Crashes before 16 June 2025"]["a"], T3["Crashes before 16 June 2025"]["h"]],
       [T3["Crashes from 16 June 2025"]["a"], T3["Crashes from 16 June 2025"]["h"]]]
+ct_rule = ct
 put("PrePostP", f2(stats.fisher_exact(ct)[1]))
 ct = [[T3["Waymo"]["a"], T3["Waymo"]["h"]], [T3["All other firms"]["a"], T3["All other firms"]["h"]]]
 put("WaymoOtherP", f"{stats.fisher_exact(ct)[1]:.1e}".replace("e-0", "\\times 10^{-").replace("e-", "\\times 10^{-") + "}")
@@ -284,6 +285,58 @@ put("ErrFirmLastYearN", n(errf.year.eq(errf.year.max()).sum())); put("ErrFirmLas
 exa = share(nwa[~nwa["Reporting Entity"].eq(err_name)])
 putr("ExErrFirm", exa); put("ExErrFirmRlo", f2(exa["Rlo"], 3)); put("ExErrFirmRhi", f2(exa["Rhi"], 3))
 put("ExErrFirmP", sci(fisher(T3["Waymo"], exa)))
+
+# ---------------------------------------------------------------- the reporting rule and the mix of vehicles
+# Each firm operates its own vehicles, so holding the firm fixed holds the mix of vehicles fixed.
+def strat_exact(d, key):
+    """Exact conditional test that the fault share is the same under both rules within each stratum,
+    and the Mantel-Haenszel common odds ratio. With one stratum this is Fisher's exact test."""
+    d = d[d.outcome.isin(["av", "other"])]
+    dist, obs, on, od = np.array([1.0]), 0, 0.0, 0.0
+    for _, g in d.groupby(key):
+        y, new = g.outcome.eq("av"), g.regime.eq("post")
+        N, K, n1, a = len(g), int(y.sum()), int(new.sum()), int((y & new).sum())
+        on += a * (N - n1 - (K - a)) / N; od += (n1 - a) * (K - a) / N
+        obs += a
+        dist = np.convolve(dist, stats.hypergeom.pmf(np.arange(K + 1), N, K, n1))
+    return on / od, min(1.0, dist[dist <= dist[obs] * (1 + 1e-9)].sum())
+firm_key = pd.Series(np.where(ads.waymo, "Waymo", ads["Reporting Entity"]), index=ads.index)
+old, new = ads.regime.eq("pre"), ads.regime.eq("post")
+assert (old | new).all()
+is_err = ads["Reporting Entity"].eq(err_name) & ~ads.waymo
+or_pooled, p_pooled = strat_exact(ads, pd.Series("all", index=ads.index))
+assert abs(p_pooled - stats.fisher_exact(ct_rule)[1]) < 1e-9
+or_two, p_two = strat_exact(ads, ads.waymo)
+or_firm, p_firm = strat_exact(ads, firm_key)
+put("RulePooledOR", f2(or_pooled, 1)); put("RuleTwoGroupOR", f2(or_two, 1)); put("RuleTwoGroupP", sci(p_two))
+put("RuleFirmOR", f2(or_firm, 1)); put("RuleFirmP", sci(p_firm))
+put("RuleOldN", n(old.sum())); put("RuleNewN", n(new.sum()))
+put("RuleErrOldN", n((is_err & old).sum())); put("RuleErrNewN", n((is_err & new).sum()))
+put("RuleErrNewPct", pct((is_err & new).sum() / new.sum(), 0))
+put("RuleWaymoOldPct", pct(ads[old].waymo.mean(), 0)); put("RuleWaymoNewPct", pct(ads[new].waymo.mean(), 0))
+onb = ads.operator.eq("in-vehicle operator")
+put("RuleOperatorOldPct", pct(onb[old].mean(), 0)); put("RuleOperatorNewPct", pct(onb[new].mean(), 0))
+rule_rows = [("All firms", pd.Series(True, index=ads.index), "All"),
+             ("Waymo", ads.waymo, "Waymo"),
+             ("All other firms", ~ads.waymo, "Other"),
+             ("\\quad Firm with the most errors", is_err, "Err"),
+             ("\\quad Remaining firms", ~ads.waymo & ~is_err, "Rest"),
+             ("All firms, excluding the firm with the most errors", ~is_err, "ExErr"),
+             ("Fast-track reports only", ads.severe_report.eq("True"), "Fast")]
+rows = ["\\begin{tabular}{lccccccc}", "\\toprule",
+        " & \\multicolumn{3}{c}{Old rule} & \\multicolumn{3}{c}{New rule} & \\\\",
+        "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
+        " & $A$ & $H$ & $R$ & $A$ & $H$ & $R$ & $p$-value \\\\", "\\midrule"]
+for lab, mask, nm in rule_rows:
+    ro, rn = share(ads[mask & old]), share(ads[mask & new])
+    pv = fisher(ro, rn)
+    rows.append(f"{lab} & {n(ro['a'])} & {n(ro['h'])} & {f2(ro['R'], 3)} & {n(rn['a'])} & {n(rn['h'])} & {f2(rn['R'], 3)} & {f2(pv)} \\\\")
+    if nm != "All":
+        put(f"Rule{nm}OldA", n(ro["a"])); put(f"Rule{nm}OldH", n(ro["h"])); put(f"Rule{nm}OldR", f2(ro["R"], 3))
+        put(f"Rule{nm}NewA", n(rn["a"])); put(f"Rule{nm}NewH", n(rn["h"])); put(f"Rule{nm}NewR", f2(rn["R"], 3))
+        put(f"Rule{nm}P", f2(pv))
+rows += ["\\midrule", f"All firms, with the firm held fixed &  &  &  &  &  &  & {f2(p_firm)} \\\\", "\\bottomrule", "\\end{tabular}"]
+open(f"{OUT}/tableB1.tex", "w").write("\n".join(rows) + "\n")
 
 # extreme bound: every withheld narrative hides an automated-vehicle error
 nw = int(vehads.cbi.eq("True").sum())

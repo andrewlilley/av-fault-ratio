@@ -21,7 +21,7 @@ Run `sh run_all.sh` to rebuild every number, table, figure and the PDF from the 
 1. `code/01_build_incidents.py` reads the two NHTSA files and keeps one row per crash.
 2. `code/02_merge_fault_codes.py` merges and validates the classifications.
 3. `code/03_analysis.py` writes `paper/generated/numbers.tex` (every number quoted in the text),
-   `table1.tex` to `table4.tex` and `figure1.pdf`.
+   `table1.tex` to `table4.tex`, `tableA1.tex` and `figure1.pdf`.
 
 `code/fault_coding_rubric.md` is the written rubric the classifier applied.
 

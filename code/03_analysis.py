@@ -3,7 +3,7 @@
 Usage: python3 -I 03_analysis.py <data_dir> <out_dir>
 
 Reads  <data_dir>/incidents.csv, fault_codes_primary.csv, fault_codes_second_coder.csv
-Writes <out_dir>/numbers.tex (LaTeX macros), table1.tex ... table4.tex, figure1.pdf,
+Writes <out_dir>/numbers.tex (LaTeX macros), table1.tex ... table4.tex, tableA1.tex, figure1.pdf,
        and <data_dir>/analysis_sample.csv (one row per coded crash).
 
 Fault share  s = A / (A + H)   (A: automated vehicle at fault, H: other vehicle at fault)
@@ -144,31 +144,35 @@ order = [("other", "Other vehicle at fault"), ("av", "Automated vehicle at fault
 ca, cm = ads.outcome.value_counts(), man.outcome.value_counts()
 DOUBT = ("av", "door", "both", "unclear")
 wa, nwa = ads[ads.waymo], ads[~ads.waymo]
-def t2panel(title, heads, cols):
+def t2panel(heads, cols, doubt):
     cs = [d.outcome.value_counts() for d in cols]
     bs = [share(d) for d in cols]
     us = [share(d, DOUBT, DOUBT + ("other",)) for d in cols]
     two = lambda f: "".join(f" & \\multicolumn{{2}}{{c}}{{{f(i)}}}" for i in range(2))
-    out = [f"\\multicolumn{{5}}{{l}}{{\\emph{{{title}}}}} \\\\",
-           "".join(f" & \\multicolumn{{2}}{{c}}{{{h}}}" for h in heads) + " \\\\",
-           "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}", " & Crashes & Percent & Crashes & Percent \\\\", "\\addlinespace"]
+    out = ["".join(f" & \\multicolumn{{2}}{{c}}{{{h}}}" for h in heads) + " \\\\",
+           "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}", " & Crashes & Percent & Crashes & Percent \\\\", "\\midrule"]
     for k, lab in order:
         out.append(lab + "".join(f" & {n(c.get(k,0))} & {pct(c.get(k,0)/len(d))}" for c, d in zip(cs, cols)) + " \\\\")
     out.append("Total" + "".join(f" & {n(len(d))} & 100.0" for d in cols) + " \\\\")
-    out += ["\\addlinespace",
+    out += ["\\midrule",
             "Fault share, $s=A/(A+H)$" + two(lambda i: f2(bs[i]["s"], 3)) + " \\\\",
             "\\quad 95 percent interval" + two(lambda i: f"[{f2(bs[i]['lo'],3)}, {f2(bs[i]['hi'],3)}]") + " \\\\",
             "Fault ratio, $R=A/H$" + two(lambda i: f2(bs[i]["R"], 3)) + " \\\\",
             "\\quad 95 percent interval" + two(lambda i: f"[{f2(bs[i]['Rlo'],3)}, {f2(bs[i]['Rhi'],3)}]") + " \\\\",
-            "Fault ratio, all doubtful cases added" + two(lambda i: f2(us[i]["R"], 3)) + " \\\\"]
+            ]
+    if doubt:
+        out.append("Fault ratio, all doubtful cases added" + two(lambda i: f2(us[i]["R"], 3)) + " \\\\")
     return out
 rows = ["\\begin{tabular}{lcccc}", "\\toprule"]
-rows += t2panel("Panel A. All firms", ["System driving at impact", "Operator driving at impact"], [ads, man])
-rows += ["\\midrule"]
-rows += t2panel("Panel B. System driving at impact, by firm", ["Waymo", "All other firms"], [wa, nwa])
+rows += t2panel(["System driving at impact", "Operator driving at impact"], [ads, man], False)
 rows += ["\\bottomrule", "\\end{tabular}"]
 ba, bm = share(ads), share(man)
 open(f"{OUT}/table2.tex", "w").write("\n".join(rows) + "\n")
+# Appendix table: the first pair of columns of Table 2, for Waymo and for all other firms
+rows = ["\\begin{tabular}{lcccc}", "\\toprule"]
+rows += t2panel(["Waymo", "All other firms"], [wa, nwa], True)
+rows += ["\\bottomrule", "\\end{tabular}"]
+open(f"{OUT}/tableA1.tex", "w").write("\n".join(rows) + "\n")
 for k, nm in [("other", "Other"), ("av", "Av"), ("door", "Door"), ("both", "Both"), ("unclear", "Unclear")]:
     put(f"Ads{nm}", n(ca.get(k, 0))); put(f"Man{nm}", n(cm.get(k, 0)))
     put(f"Ads{nm}Pct", pct(ca.get(k, 0)/len(ads)))
@@ -212,7 +216,7 @@ for lab, d, num, den in specs:
     rows.append(f"{ind}{lab} & {n(r['a'])} & {n(r['h'])} & {f2(r['s'],3)} & {f2(r['R'],3)} & [{f2(r['Rlo'],3)}, {f2(r['Rhi'],3)}] \\\\")
 rows += ["\\bottomrule", "\\end{tabular}"]
 open(f"{OUT}/table3.tex", "w").write("\n".join(rows) + "\n")
-T3["Waymo"], T3["All other firms"] = share(wa), share(nwa)   # printed in Table 2, Panel B
+T3["Waymo"], T3["All other firms"] = share(wa), share(nwa)   # printed in the appendix table
 def put3(prefix, lab):
     r = T3[lab]
     put(prefix + "S", pct(r["s"])); put(prefix + "R", f2(r["R"], 3)); put(prefix + "A", n(r["a"])); put(prefix + "H", n(r["h"]))

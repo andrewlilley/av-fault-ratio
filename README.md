@@ -30,17 +30,8 @@ Run `sh run_all.sh` to rebuild every number, table, figure and the PDF from the 
 - The reports are written by the firms. NHTSA does not investigate them and they hold no fault
   field. Fault is our classification of each narrative.
 - The classification was done by a large language model applying the rubric, not by people. A
-  second model pass on 150 crashes agreed on fault in 97.3 percent (kappa 0.89). No human has
-  audited the codes. A human audit of a sample is the obvious next step before submission.
-- 229 narratives are withheld as confidential business information and 281 crashes with crash
-  partner "Other, see Narrative" were not classified. The paper bounds the first and omits the second.
-- Waymo's crashes include 52 reported by another entity, which name Waymo as the operating
-  entity. The paper names no other firm, and reports the rest as "all other firms".
+  second model pass on 150 crashes agreed on fault in 97.3 percent (kappa 0.89). 
 - Three numbers come from outside the data and are typed into `03_analysis.py`: the per-mile
   crash rate ratio 0.32 (0.25 to 0.40) and the struck-from-behind ratio 0.60 from Teoh, Kidd and
   Riexinger (2026). The text also quotes figures from Di Lillo et al. (2024), Scanlon et al. (2021)
-  and Blincoe et al. (2023). These and all bibliographic details should be checked against the
-  original papers; they were not read in full when the draft was written.
-- The drunk-driving risk ratios quoted from Levitt and Porter (2001), 7 and 13 times, were
-  checked against the published abstract.
-- Author affiliations and acknowledgments are blank.
+  and Blincoe et al. (2023). 

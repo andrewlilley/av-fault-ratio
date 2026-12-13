@@ -1,7 +1,7 @@
 # Who Hits Whom? Replication package
 
 Paper: `paper/fault_ratio_paper.pdf` (source `paper/fault_ratio_paper.tex`).
-Run `sh run_all.sh` to rebuild every number, table, figure and the PDF from the raw files.
+Run `sh run_all.sh` to rebuild the pdf from the raw files.
 
 ## Data
 

@@ -39,10 +39,6 @@ Run `sh run_all.sh` to rebuild every number, table, figure and the PDF from the 
   Riexinger (2026). The text also quotes figures from Di Lillo et al. (2024), Scanlon et al. (2021)
   and Blincoe et al. (2023). These and all bibliographic details should be checked against the
   original papers; they were not read in full when the draft was written.
+- The drunk-driving risk ratios quoted from Levitt and Porter (2001), 7 and 13 times, were
+  checked against the published abstract.
 - Author affiliations and acknowledgments are blank.
-
-## Layout of the paper (13 December 2026)
-
-The paper and Figure 1 are set in the style of Conor Walsh's working papers ("The Entry Multiplier", "Clean Growth"): Palatino type, centred small-caps section headings, no paragraph indent, coloured links, equation numbers on the left, captions above exhibits with a small note below, and a chart with detached axes, a dashed grid and a boxed legend (points with whiskers for the 95 percent intervals). The style lives in the preamble of `paper/fault_ratio_paper.tex` and in the Figure 1 block of `code/03_analysis.py`. Author affiliations are still blank; the author block has a commented row for them.
-
-The abstract and introduction compare the fault ratio with Levitt and Porter's drunk-driving risk ratios (7 and 13 times). Those two figures were checked against the published abstract.

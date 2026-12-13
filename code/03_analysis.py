@@ -39,7 +39,11 @@ door = (m.fault.eq("A") & m.reason.str.contains("door", case=False)
         & m.reason.str.contains("passenger|rider|occupant|customer", case=False))
 m["outcome"] = np.select([m.fault.eq("H"), door, m.fault.eq("A"), m.fault.eq("B")],
                          ["other", "door", "av", "both"], "unclear")
-m["waymo"] = m["Reporting Entity"].eq("Waymo LLC")
+# Waymo's vehicles: reports filed by Waymo, and reports filed by another entity which name
+# Waymo as the operating entity.
+def is_waymo(d):
+    return d["Reporting Entity"].eq("Waymo LLC") | d["Operating Entity"].str.contains("waymo", case=False)
+m["waymo"] = is_waymo(m)
 m["neither_parked"] = m["SV Pre-Crash Movement"].ne("Parked") & m["CP Pre-Crash Movement"].ne("Parked")
 m["year"] = m.date.str[:4]
 m.drop(columns=[c for c in m.columns if c == "Narrative"]).to_csv(f"{D}/analysis_sample.csv", index=False)
@@ -87,14 +91,14 @@ put("NVRU", n(inc.partner.eq("vulnerable road user").sum()))
 put("NOtherPartner", n(inc.partner.eq("other or unknown").sum()))
 put("NVehicleADS", n(len(vehads)))
 put("NWithheld", n(vehads.cbi.eq("True").sum()))
-put("NWithheldCruise", n((vehads.cbi.eq("True") & vehads["Reporting Entity"].eq("Cruise LLC")).sum()))
+put("NWithheldTopFirm", n(vehads[vehads.cbi.eq("True")]["Reporting Entity"].value_counts().iloc[0]))
 put("NCoded", n(len(m)))
 put("NAds", n(len(ads)))
 put("NManual", n(len(man)))
 put("NModeUnclear", n(m["mode"].eq("unclear").sum()))
 put("FirstMonth", pd.to_datetime(inc.date).min().strftime("%B %Y"))
 put("LastMonth", pd.to_datetime(inc.date).max().strftime("%B %Y"))
-put("ShareWaymoAll", pct(inc["Reporting Entity"].eq("Waymo LLC").mean(), 0))
+put("ShareWaymoAll", pct(is_waymo(inc).mean(), 0))
 
 # ---------------------------------------------------------------- Table 1
 def desc(d):
@@ -138,19 +142,32 @@ order = [("other", "Other vehicle at fault"), ("av", "Automated vehicle at fault
          ("door", "Automated vehicle at fault, passenger door"),
          ("both", "Both at fault"), ("unclear", "Cannot tell")]
 ca, cm = ads.outcome.value_counts(), man.outcome.value_counts()
-rows = ["\\begin{tabular}{lcccc}", "\\toprule",
-        " & \\multicolumn{2}{c}{System driving at impact} & \\multicolumn{2}{c}{Operator driving at impact} \\\\",
-        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}", " & Crashes & Percent & Crashes & Percent \\\\", "\\midrule"]
-for k, lab in order:
-    rows.append(f"{lab} & {n(ca.get(k,0))} & {pct(ca.get(k,0)/len(ads))} & {n(cm.get(k,0))} & {pct(cm.get(k,0)/len(man))} \\\\")
-rows.append(f"Total & {n(len(ads))} & 100.0 & {n(len(man))} & 100.0 \\\\")
+DOUBT = ("av", "door", "both", "unclear")
+wa, nwa = ads[ads.waymo], ads[~ads.waymo]
+def t2panel(title, heads, cols):
+    cs = [d.outcome.value_counts() for d in cols]
+    bs = [share(d) for d in cols]
+    us = [share(d, DOUBT, DOUBT + ("other",)) for d in cols]
+    two = lambda f: "".join(f" & \\multicolumn{{2}}{{c}}{{{f(i)}}}" for i in range(2))
+    out = [f"\\multicolumn{{5}}{{l}}{{\\emph{{{title}}}}} \\\\",
+           "".join(f" & \\multicolumn{{2}}{{c}}{{{h}}}" for h in heads) + " \\\\",
+           "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}", " & Crashes & Percent & Crashes & Percent \\\\", "\\addlinespace"]
+    for k, lab in order:
+        out.append(lab + "".join(f" & {n(c.get(k,0))} & {pct(c.get(k,0)/len(d))}" for c, d in zip(cs, cols)) + " \\\\")
+    out.append("Total" + "".join(f" & {n(len(d))} & 100.0" for d in cols) + " \\\\")
+    out += ["\\addlinespace",
+            "Fault share, $s=A/(A+H)$" + two(lambda i: f2(bs[i]["s"], 3)) + " \\\\",
+            "\\quad 95 percent interval" + two(lambda i: f"[{f2(bs[i]['lo'],3)}, {f2(bs[i]['hi'],3)}]") + " \\\\",
+            "Fault ratio, $R=A/H$" + two(lambda i: f2(bs[i]["R"], 3)) + " \\\\",
+            "\\quad 95 percent interval" + two(lambda i: f"[{f2(bs[i]['Rlo'],3)}, {f2(bs[i]['Rhi'],3)}]") + " \\\\",
+            "Fault ratio, all doubtful cases added" + two(lambda i: f2(us[i]["R"], 3)) + " \\\\"]
+    return out
+rows = ["\\begin{tabular}{lcccc}", "\\toprule"]
+rows += t2panel("Panel A. All firms", ["System driving at impact", "Operator driving at impact"], [ads, man])
+rows += ["\\midrule"]
+rows += t2panel("Panel B. System driving at impact, by firm", ["Waymo", "All other firms"], [wa, nwa])
+rows += ["\\bottomrule", "\\end{tabular}"]
 ba, bm = share(ads), share(man)
-rows += ["\\midrule",
-         f"Fault share, $s=A/(A+H)$ & \\multicolumn{{2}}{{c}}{{{f2(ba['s'],3)}}} & \\multicolumn{{2}}{{c}}{{{f2(bm['s'],3)}}} \\\\",
-         f"\\quad 95 percent interval & \\multicolumn{{2}}{{c}}{{[{f2(ba['lo'],3)}, {f2(ba['hi'],3)}]}} & \\multicolumn{{2}}{{c}}{{[{f2(bm['lo'],3)}, {f2(bm['hi'],3)}]}} \\\\",
-         f"Fault ratio, $R=A/H$ & \\multicolumn{{2}}{{c}}{{{f2(ba['R'],3)}}} & \\multicolumn{{2}}{{c}}{{{f2(bm['R'],3)}}} \\\\",
-         f"\\quad 95 percent interval & \\multicolumn{{2}}{{c}}{{[{f2(ba['Rlo'],3)}, {f2(ba['Rhi'],3)}]}} & \\multicolumn{{2}}{{c}}{{[{f2(bm['Rlo'],3)}, {f2(bm['Rhi'],3)}]}} \\\\",
-         "\\bottomrule", "\\end{tabular}"]
 open(f"{OUT}/table2.tex", "w").write("\n".join(rows) + "\n")
 for k, nm in [("other", "Other"), ("av", "Av"), ("door", "Door"), ("both", "Both"), ("unclear", "Unclear")]:
     put(f"Ads{nm}", n(ca.get(k, 0))); put(f"Man{nm}", n(cm.get(k, 0)))
@@ -183,8 +200,6 @@ specs = [
  ("Any injury reported", ads[ads.injury.eq("True")], ("av",), ("av", "other")),
  ("No human operator on board", ads[ads.operator.eq("no human operator")], ("av",), ("av", "other")),
  ("Operator on board, system driving", ads[ads.operator.eq("in-vehicle operator")], ("av",), ("av", "other")),
- ("Waymo", ads[ads.waymo], ("av",), ("av", "other")),
- ("All other firms", ads[~ads.waymo], ("av",), ("av", "other")),
 ]
 rows = ["\\begin{tabular}{lccccc}", "\\toprule",
         " & $A$ & $H$ & Share $s$ & Fault ratio $R$ & 95\\% interval \\\\", "\\midrule"]
@@ -197,6 +212,7 @@ for lab, d, num, den in specs:
     rows.append(f"{ind}{lab} & {n(r['a'])} & {n(r['h'])} & {f2(r['s'],3)} & {f2(r['R'],3)} & [{f2(r['Rlo'],3)}, {f2(r['Rhi'],3)}] \\\\")
 rows += ["\\bottomrule", "\\end{tabular}"]
 open(f"{OUT}/table3.tex", "w").write("\n".join(rows) + "\n")
+T3["Waymo"], T3["All other firms"] = share(wa), share(nwa)   # printed in Table 2, Panel B
 def put3(prefix, lab):
     r = T3[lab]
     put(prefix + "S", pct(r["s"])); put(prefix + "R", f2(r["R"], 3)); put(prefix + "A", n(r["a"])); put(prefix + "H", n(r["h"]))
@@ -223,6 +239,47 @@ ct = [[T3["Crashes before 16 June 2025"]["a"], T3["Crashes before 16 June 2025"]
 put("PrePostP", f2(stats.fisher_exact(ct)[1]))
 ct = [[T3["Waymo"]["a"], T3["Waymo"]["h"]], [T3["All other firms"]["a"], T3["All other firms"]["h"]]]
 put("WaymoOtherP", f"{stats.fisher_exact(ct)[1]:.1e}".replace("e-0", "\\times 10^{-").replace("e-", "\\times 10^{-") + "}")
+
+# ---------------------------------------------------------------- Waymo and the other firms
+def sci(p):
+    return f2(p, 2 if p >= 0.095 else 3) if p >= 0.001 else f"{p:.1e}".replace("e-0", "\\times 10^{-").replace("e-", "\\times 10^{-") + "}"
+def fisher(r1, r2):
+    return stats.fisher_exact([[r1["a"], r1["h"]], [r2["a"], r2["h"]]])[1]
+def putr(prefix, r, d=3):
+    put(prefix + "A", n(r["a"])); put(prefix + "H", n(r["h"])); put(prefix + "R", f2(r["R"], d))
+wcount, ocount = wa.outcome.value_counts(), nwa.outcome.value_counts()
+put("WaymoN", n(len(wa))); put("NonWaymoN", n(len(nwa)))
+put("WaymoDoor", n(wcount.get("door", 0))); put("NonWaymoDoor", n(ocount.get("door", 0)))
+put("WaymoInv", f"{1/T3['Waymo']['R']:.0f}"); put("NonWaymoInv", f"{1/T3['All other firms']['R']:.0f}")
+put("NonWaymoOverWaymo", f2(T3["All other firms"]["R"] / T3["Waymo"]["R"], 1))
+put("NNonWaymoFirms", n(nwa["Reporting Entity"].nunique()))
+ou = share(nwa, DOUBT, DOUBT + ("other",))
+putr("NonWaymoUpper", ou)
+put("UpperFirmP", sci(fisher(share(wa, DOUBT, DOUBT + ("other",)), ou)))
+wmv, omv = share(wa[wa.sv_moving.eq("Y")]), share(nwa[nwa.sv_moving.eq("Y")])
+putr("WaymoMoving", wmv); putr("NonWaymoMoving", omv); put("MovingFirmP", sci(fisher(wmv, omv)))
+for nm, d in [("Waymo", wa), ("NonWaymo", nwa)]:
+    put(nm + "StationaryPct", pct(d.sv_moving.eq("N").mean(), 0))
+    put(nm + "NoOperatorPct", pct(d.operator.eq("no human operator").mean(), 0))
+    put(nm + "OperatorPct", pct(d.operator.eq("in-vehicle operator").mean(), 0))
+    putr(nm + "Driverless", share(d[d.operator.eq("no human operator")]))
+    putr(nm + "OnBoard", share(d[d.operator.eq("in-vehicle operator")]))
+# the same split when a human operator was driving
+wman, oman = share(man[man.waymo]), share(man[~man.waymo])
+putr("WaymoMan", wman, 2); putr("NonWaymoMan", oman, 2); put("ManFirmP", sci(fisher(wman, oman)))
+# two of the other firms: the one with the most crashes and the one with the most errors
+sizes = nwa["Reporting Entity"].value_counts()
+errs = nwa[nwa.outcome.eq("av")]["Reporting Entity"].value_counts()
+big_name, err_name = sizes.index[0], errs.index[0]
+assert big_name != err_name and sizes.iloc[0] > sizes.iloc[1] and errs.iloc[0] > errs.iloc[1]
+big, errf = nwa[nwa["Reporting Entity"].eq(big_name)], nwa[nwa["Reporting Entity"].eq(err_name)]
+put("BigFirmN", n(len(big))); putr("BigFirm", share(big))
+put("ErrFirmN", n(len(errf))); putr("ErrFirm", share(errf), 2)
+assert errf.operator.eq("in-vehicle operator").all()   # the text says all had an operator on board
+put("ErrFirmLastYearN", n(errf.year.eq(errf.year.max()).sum())); put("ErrFirmLastYear", errf.year.max())
+exa = share(nwa[~nwa["Reporting Entity"].eq(err_name)])
+putr("ExErrFirm", exa); put("ExErrFirmRlo", f2(exa["Rlo"], 3)); put("ExErrFirmRhi", f2(exa["Rhi"], 3))
+put("ExErrFirmP", sci(fisher(T3["Waymo"], exa)))
 
 # extreme bound: every withheld narrative hides an automated-vehicle error
 nw = int(vehads.cbi.eq("True").sum())
@@ -254,7 +311,7 @@ put("NDisagree", n((j.fault_1 != j.fault_2).sum()))
 put("ModeAgreePct", pct((j.mode_1 == j.mode_2).mean(), 0))
 
 # ---------------------------------------------------------------- calibration (Table 4)
-w, wu = T3["Waymo"], share(ads[ads.waymo], ("av", "door", "both", "unclear"), ("av", "door", "both", "unclear", "other"))
+w, wu = T3["Waymo"], share(wa, DOUBT, DOUBT + ("other",))
 rows = ["\\begin{tabular}{lcccc}", "\\toprule",
         " & Fault share & Involvement & Error rate & Victim rate \\\\",
         " & $s$ & ratio $I$ & $\\rho = 2sI$ & $\\kappa = 2(1-s)I$ \\\\", "\\midrule"]

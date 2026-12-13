@@ -1,0 +1,253 @@
+\documentclass[12pt,leqno]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{tgpagella}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{etoolbox}
+% Title footnote mark in the link colour
+\makeatletter
+\patchcmd{\maketitle}{\rlap{\@textsuperscript{\normalfont\@thefnmark}}}{\rlap{\@textsuperscript{\normalfont\color{magenta}\@thefnmark}}}{}{\typeout{TITLEMARK PATCH FAILED}}
+\makeatother
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor=magenta,citecolor=blue,urlcolor=blue]{hyperref}
+
+% Paragraphs: no indent, a small gap between them
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em plus 0.1em minus 0.1em}
+
+% Headings: centred bold small caps for sections, left bold for subsections
+\titleformat{\section}{\centering\normalsize\bfseries\scshape}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.6em}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.3em}
+
+% Exhibits: plain caption above, small note below, double rule on top of tables
+\captionsetup{font=normalsize,labelfont=md,labelsep=colon,justification=centering,skip=8pt}
+\newcommand{\tablenote}[1]{\par\vspace{1.2ex}\begin{minipage}{\textwidth}\setlength{\parskip}{0pt}\footnotesize \emph{Note:} #1\end{minipage}}
+\renewcommand{\toprule}{\specialrule{0.5pt}{0pt}{1.5pt}\specialrule{0.5pt}{0pt}{\belowrulesep}}
+\renewcommand{\bottomrule}{\specialrule{0.5pt}{\aboverulesep}{0pt}}
+
+\input{generated/numbers.tex}
+
+\title{Who Hits Whom? Measuring the Safety of\\ Automated Vehicles without Counting Miles\thanks{Affiliations and acknowledgments to be added. The crash narratives were classified by a large language model that applied the written rubric in the replication package, and AI tools assisted in drafting; see Section 3. The data, the code and every classification are in the replication package.}}
+% Authors in one row. Affiliations go on the second row, under each name, once they are known.
+\author{\begin{tabular}{@{}c@{\hspace{1.5em}}c@{\hspace{1.5em}}c@{\hspace{1.5em}}c@{}}
+Andrew Lilley & Matthew Lilley & Gianluca Rinaldi & Allen Zhang \\
+% \normalsize Affiliation & \normalsize Affiliation & \normalsize Affiliation & \normalsize Affiliation
+\end{tabular}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Firms must report every crash of an automated vehicle to the United States traffic regulator. In a crash between an automated and a human-driven vehicle both share the same exposure, so the ratio of crashes each causes measures relative risk without mileage data. In \NAds{} such crashes the automated system's driving was at fault \AdsAv{} times and the human driver \AdsOther{} times, a ratio of \BaseR, or \UpperR{} with every doubt resolved against the system. Human operators of the same vehicles score \ManR. Humans are to automated vehicles what legally drunk drivers are to sober ones, or worse.
+
+\medskip
+\noindent\emph{Keywords:} automated vehicles, traffic safety, relative risk, induced exposure.
+
+\noindent\emph{JEL Codes:} R41, L62, K13, O33.
+\end{abstract}
+\newpage
+
+\setstretch{1.25}
+
+\section{Introduction}
+
+How safe are automated vehicles? The usual way to answer is to divide crashes by miles and compare the result with human drivers. This is harder than it sounds. The firms hold the mileage and release it on their own terms. The human benchmark is no easier. Police never hear about roughly 60 percent of crashes that damage only property \citep{blincoe}, while an automated vehicle records every contact. Automated vehicles also work particular streets at particular hours, and a national crash rate says little about a Friday night in downtown San Francisco. Every per-mile comparison therefore rests on a chain of adjustments, and most of the careful ones have been made by the firms themselves.
+
+This paper proposes a measure that needs neither miles nor a benchmark. The idea is simple. A crash between an automated vehicle and a human-driven vehicle involves exactly one of each. The two were on the same street, at the same moment, in the same weather. Whatever brought them together is common to both. So if we can say who caused each crash, the number caused by automated vehicles divided by the number caused by humans tells us how much more likely one is than the other to cause a crash. Miles cancel. If automated vehicles drove like the people around them, half of these crashes would be their fault.
+
+The logic is that of \citet{levittporter}, who infer the relative risk of drinking drivers from the mix of drinking and sober drivers in two-car fatal crashes, without knowing how many drinking drivers are on the road. They could not see who caused a crash, and needed two equations to recover two unknowns. We can read who caused each crash, and need one. Traffic engineers know the same ratio as quasi-induced exposure \citep{thorpe,carr,stamatiadis}.
+
+Our data come from the Standing General Order of the National Highway Traffic Safety Administration, which since mid-2021 has required named firms to report every crash of a vehicle whose automated driving system was engaged in the previous 30 seconds. The reports do not say who was at fault. They do carry a narrative of the crash. We classify fault from the narratives of all \NCoded{} crashes with another motor vehicle for which a narrative is public.
+
+The result is stark. In the \NAds{} crashes where the automated system was driving at impact, the system's driving was at fault in \AdsAv{} and the other driver in \AdsOther. The fault ratio is \BaseR, with a 95 percent interval of \BaseRlo{} to \BaseRhi: human drivers cause \BaseHperA{} of these crashes for each one the automated system causes. The reports are written by the firms, so we resolve every doubt against them. Counting passengers who open a door into traffic, every crash with shared fault and every crash we could not classify, the ratio is \UpperR. If every narrative the firms withheld also hid an error by the automated vehicle, it would be \ExtremeR.
+
+The same reports contain a useful contrast. In \NManual{} crashes a human operator had taken the wheel before impact. For these crashes, in the same vehicles and on the same streets, described by the same firms, the fault ratio is \ManR. The narratives are evidently willing to assign blame to the firm's own side when a person is driving.
+
+How large is a ratio of \BaseR? The drunk driver gives a yardstick. \citet{levittporter} estimate that drivers with alcohol in their blood are seven times as likely as sober drivers to cause a fatal crash, and that legally drunk drivers are 13 times as likely. In our data the human driver is \BaseHperA{} times as likely as the automated system to cause the crash between them, and \UpperInv{} times as likely when every doubt is resolved against the system. The human driver therefore stands to the automated vehicle about as the legally drunk driver stands to the sober one, or worse. The two sets of numbers are not measured alike, and three differences should be kept in mind. Theirs concern fatal crashes, while only \AdsShareInjury{} percent of ours involve a reported injury. Their benchmark is the sober driver, while ours is whoever happened to be on the road, drinking drivers included. And theirs are inferred from the mix of drivers in crashes, while ours rest on a reading of fault. The orders of magnitude are nonetheless the same. A society that treats drunk driving as a crime may want to know that, next to an automated vehicle, the ordinary driver looks much like the drunk.
+
+The fault ratio equals relative risk only if automated vehicles are as likely as human drivers to become the victim of someone else's error. They may not be. A vehicle that sees in every direction and never looks at its phone should avoid some crashes that others would cause. If so, there are fewer crashes on the human-fault side of the ledger than there would be for a human victim, and the fault ratio \emph{overstates} how often automated vehicles cause crashes. Odd behavior, such as stopping where no human would, pushes the other way. The model shows that one further number, the per-mile crash involvement rate relative to humans, separates the two forces. Using a published estimate of that rate for the largest operator, we find that its vehicles cause two-vehicle crashes at roughly \RhoInv{} times lower a rate per mile than the drivers around them (\RhoUpperInv{} times lower with every doubt against them), and are the victim of others' errors about \Kap{} times as often.
+
+We are not the first to count fault in these reports. Fault shares in automated-vehicle crashes have been tabulated since the first California test fleets \citep{dixit,favaro,pokorny}, and a recent safety study codes the likely primary contributor \citep{teoh}. Two pieces are closest to ours. \citet{templeton}, in a magazine column, argues that crashes in which a robotaxi is hit scale with its miles and therefore reveal the gap in at-fault crashes. \citet{jang} computes, for rear-end crashes in the same reports, how often the automated vehicle is the striking rather than the struck vehicle, and stresses that this is a statement about composition and not about rates. Neither offers a model, an estimate of relative risk across crash types, or a treatment of avoidance. The per-mile literature, by contrast, is large \citep{kusanoa,kusanob,dilillo,teoh}. Our contribution is to show that the fault ratio has a structural interpretation, to estimate it on the full set of reports, and to use it together with per-mile evidence to separate causing crashes from avoiding them.
+
+Three limits should be stated at once. The narratives are written by interested parties. The method speaks only to crashes between vehicles, not to pedestrians, cyclists or crashes with fixed objects. And \AdsShareWaymo{} percent of our sample is one firm, Waymo.
+
+\section{A Simple Model}
+
+There are two types of vehicle, automated ($A$) and human-driven ($H$), which share the same roads. Following \citet{levittporter}, we make two assumptions.
+
+\textbf{Assumption 1 (equal mixing).} Vehicles meet one another in proportion to their presence on the road. Let $E$ denote the number of encounters between an automated and a human-driven vehicle. $E$ depends on the miles each type drives, on where and when it drives them, and on anything else that puts two vehicles near each other.
+
+\textbf{Assumption 2 (single error).} A crash results from an error by one of the two drivers. In an encounter, a vehicle of type $i$ makes such an error with probability $\theta_i$.
+
+Then the expected number of crashes caused by the automated vehicle and by the human are
+\begin{equation}
+A=\theta_A E, \qquad H=\theta_H E,
+\end{equation}
+and their ratio, which we call the fault ratio, is
+\begin{equation}
+R\equiv\frac{A}{H}=\frac{\theta_A}{\theta_H}.
+\end{equation}
+Exposure cancels because it is the same object in the numerator and the denominator: every encounter contains exactly one vehicle of each type. Three features of equation (2) deserve comment.
+
+First, it requires no mileage, no count of vehicles and no crash rate for human drivers. The benchmark is built in. Apply the same reasoning to crashes between two human-driven vehicles: one of the two caused the crash, so a vehicle picked at random from such a crash is at fault half the time. A fault share of one-half, or $R=1$, means ``as dangerous as a human driver.''
+
+Second, the comparison is local. $\theta_H$ is the error rate of the human drivers whom automated vehicles actually meet, on the streets and at the hours where automated vehicles actually drive. This is the benchmark that per-mile studies work hardest to construct. Here it comes for free, because the human in the comparison is the human in the crash.
+
+Third, underreporting is harmless as long as it does not depend on who was at fault. If only a fraction of crashes is reported, $A$ and $H$ shrink together.
+
+The equation fails when the chance that an error becomes a crash depends on the type of the vehicle on the receiving end. Suppose a potential victim of type $i$ avoids the crash with probability $\delta_i$. Then
+\begin{equation}
+A=\theta_A(1-\delta_H)E, \qquad H=\theta_H(1-\delta_A)E, \qquad R=\frac{\rho}{\kappa},
+\end{equation}
+where $\rho=\theta_A/\theta_H$ is the relative propensity to make a crash-causing error and $\kappa=(1-\delta_A)/(1-\delta_H)$ is the relative propensity to be hit when someone else makes one. If automated vehicles are better than humans at getting out of the way, $\kappa<1$ and the fault ratio overstates $\rho$: some of the crashes that would have appeared in the denominator never happen. If automated vehicles invite errors, for instance by braking where a human would not, the same algebra applies with $\kappa>1$, and the fault ratio understates $\rho$. The fault ratio remains a meaningful number in either case. It is the ratio of crashes the automated vehicle imposes on others to crashes others impose on it.
+
+A second moment separates $\rho$ from $\kappa$. Let $I$ be the number of two-vehicle crashes per mile in which an automated vehicle is involved, relative to the same number for a human-driven vehicle. Per encounter, an automated vehicle among humans is in a crash with probability $\theta_A(1-\delta_H)+\theta_H(1-\delta_A)$: it either causes one or suffers one. A human among humans is in a crash with probability $2\theta_H(1-\delta_H)$. Dividing,
+\begin{equation}
+I=\frac{\rho+\kappa}{2}.
+\end{equation}
+Equations (3) and (4) are two equations in two unknowns. Writing $s=A/(A+H)$ for the fault share,
+\begin{equation}
+\rho=2sI, \qquad \kappa=2(1-s)I.
+\end{equation}
+The intuition is this. $I$ says how many crashes an automated vehicle has for each crash of a human-driven vehicle. The fault share $s$ says what fraction of the automated vehicle's crashes are its own doing. A human driver's crashes are, on average, half that driver's own doing. So relative to a human, the automated vehicle causes $sI$ crashes where the human causes one-half, and suffers $(1-s)I$ where the human suffers one-half. Per-mile studies measure $I$ and cannot say how it divides. The fault share divides it.
+
+\section{Data}
+
+\subsection{The Standing General Order}
+
+The Order \citep{sgo} was issued in June 2021 and has been amended three times. It applies to about a hundred named manufacturers and operators. A firm must file a report when it receives notice of a crash on a public road involving a vehicle whose automated driving system was engaged at any time in the 30 seconds before the crash. A crash is any physical impact that results, or allegedly results, in property damage, injury or death.
+
+Two features matter here. First, the Order asks for a report, not an investigation, and not a finding of fault. The form has no field for fault, citation or contributing factor. It does require a written description of the events before, during and after the crash. Second, the deadlines and thresholds have changed. Crashes involving a death, a hospital transport, an air bag deployment, a tow-away or a pedestrian or cyclist have always been on a fast track: one day with a ten-day update in the original order, and five days for all of them since June 16, 2025. All other crashes were reported monthly. Since June 16, 2025, a crash on the monthly track with damage of \$1,000 or less is reportable only if the automated vehicle was the only vehicle involved or itself struck something. A minor crash in which the automated vehicle is struck is no longer reported. This change works against the automated vehicle in our data, and we examine it below.
+
+\subsection{Sample}
+
+We use the two public files of reports on automated driving systems, which cover crashes from \FirstMonth{} to \LastMonth. They hold \NReportRows{} report rows from \NFirms{} firms. After keeping the latest version of each report and one report per crash, there are \NCrashes{} distinct crashes. Of these, \NVehicle{} are with another motor vehicle; \NObject{} are with a fixed object or an animal, \NVRU{} with a pedestrian, cyclist or other person outside a vehicle, and \NOtherPartner{} with a partner the form records only as ``other.'' We study the crashes with another motor vehicle. The firm withheld the narrative as confidential in \NWithheld{} of them, \NWithheldCruise{} of which are Cruise's. That leaves \NCoded{} crashes.
+
+\subsection{Classifying fault}
+
+Each narrative was read against a written rubric. A crash is assigned to the other vehicle ($H$) when that vehicle struck an automated vehicle that was lawfully stopped or proceeding, or took a right of way that was not its own. It is assigned to the automated vehicle ($A$) when the automated vehicle's own maneuver, such as a lane change, a turn, a pull-out or a failure to stop, put it into a vehicle that had the right of way or into a stationary vehicle. It is assigned to both when each side erred, for instance when the automated vehicle stopped across two lanes and a driver then drove into it. A fourth code covers narratives that do not describe the crash. We also record who was driving at impact, since an operator may take over in the 30 seconds before a crash, and whether the automated vehicle was moving.
+
+The reading was done by a large language model, not by us, and we say so plainly. Two checks bear on its reliability. A second, independent pass over \NDouble{} crashes agreed with the first on fault in \AgreePct{} percent of cases (Cohen's kappa of \Kappa) and on who was driving in \ModeAgreePct{} percent. And we report every result under the alternative that all doubtful cases go against the automated vehicle. The harder problem is not the reader but the writer. The narratives are composed by the firms, in careful language, with the knowledge that they are public. We return to this in Section 4.
+
+Table 1 describes the sample. The automated system was driving at impact in \NAds{} crashes and a human operator in \NManual. Among the former, \AdsShareWaymo{} percent are Waymo's and \AdsShareNoOperator{} percent had no human operator on board. The most striking fact in the table is that the automated vehicle was stationary in \AdsShareStationary{} percent of the crashes in which it was driving. It was struck from behind in \AdsShareRearEnded{} percent, and another vehicle reversed into it in \AdsShareBackedInto{} percent. It struck the rear of another vehicle \AdsNRearEnds{} times.
+
+\begin{table}[p]
+\centering
+\caption{Crashes Between Automated and Other Motor Vehicles}
+\footnotesize\setlength{\tabcolsep}{5pt}
+\input{generated/table1.tex}
+\tablenote{Reports under NHTSA Standing General Order 2021-01 on automated driving systems, crashes from \FirstMonth{} to \LastMonth. ``System driving'' and ``operator driving'' refer to who controlled the automated vehicle at the moment of impact, as described in the narrative; \NModeUnclear{} crashes in which this is unclear are omitted from Panel B. Fast-track reports are those due within one, five or ten days because of a death, a hospital transport, an air bag deployment, a tow-away or a struck pedestrian or cyclist.}
+\end{table}
+
+\section{Results}
+
+\subsection{The fault ratio}
+
+Table 2 gives the main result. With the automated system driving, the other vehicle was at fault in \AdsOther{} of \NAds{} crashes, or \AdsOtherPct{} percent. The system's driving was at fault in \AdsAv, or \AdsAvPct{} percent. The fault share, taken over crashes with one party at fault, is \BaseS{} percent, against a benchmark of 50 percent. The fault ratio is \BaseR{} (95 percent interval \BaseRlo{} to \BaseRhi). Read through equation (2), a human driver in these encounters is \BaseInv{} times as likely as the automated system to make the error that causes a crash.
+
+\begin{table}[t]
+\centering
+\caption{Who Was at Fault}
+\footnotesize\setlength{\tabcolsep}{5pt}
+\input{generated/table2.tex}
+\tablenote{Fault as classified from the crash narrative. ``Passenger door'' means a passenger of the automated vehicle opened a door into passing traffic. $A$ counts driving errors by the automated vehicle and $H$ errors by the other vehicle; the fault share and fault ratio exclude the other three rows. Intervals are exact binomial (Clopper--Pearson) intervals for $s$, transformed by $s/(1-s)$.}
+\end{table}
+
+What do the automated system's errors look like? They are small. The most common are lane changes, merges and pull-outs into the path of a vehicle already there. In \AvHitParked{} of the \AdsAv{} the other vehicle was parked: a mirror clipped in a narrow gap, a truck's loading ramp, a car brushed while leaving a space. The system ran into the back of a vehicle in traffic in \AvRearEndTraffic{} cases, and \AvInjury{} of the \AdsAv{} errors produced a reported injury.
+
+Three further categories sit between the two parties. In \AdsDoor{} crashes a passenger of the automated vehicle opened a door into passing traffic. This is not a driving error, and human-driven taxis have passengers too, but a firm that carries passengers without a driver arguably owns the problem. In \AdsBoth{} crashes we judged both sides at fault. The commonest pattern is this: the automated vehicle stops where it should not, half way through a lane change or for a hazard that is not there, and a driver who could have avoided it does not. These are the induced errors of Section 2 made visible. In \AdsUnclear{} crashes the narrative does not allow a judgment.
+
+The second pair of columns in Table 2 is the contrast we find most informative. When a human operator had taken control before impact, the operator was at fault in \ManAv{} crashes and the other driver in \ManOther. The fault ratio is \ManR{} (\ManRlo{} to \ManRhi), \ManOverAds{} times that of the automated system. This comparison is not clean. Operators take over in difficult moments, and many of their errors are low-speed contacts with parked cars or while reversing. But it shows two things. The method returns a number of the order of one for human drivers, as the model says it should. And the firms' narratives do report fault on their own side, at a rate within a factor of two of the human benchmark, when a human is driving.
+
+Figure 1 plots the share of crashes in which the automated vehicle's side bore some fault, by year. For this figure we count driving errors, passenger doors and shared fault together, the broad definition. With the system driving, the share lies between \YrMin{} and \YrMax{} percent in every year, while the number of classified crashes grows from \YrAN{} in \FirstYear{} to \YrFN{} in \LastYear. With an operator driving, it lies between \ManYrMin{} and \ManYrMax{} percent, and is the higher of the two in every year.
+
+\begin{figure}[t]
+\centering
+\caption{Share of Crashes with the Automated Vehicle's Side at Fault, by Year}
+\includegraphics[width=0.85\textwidth]{generated/figure1.pdf}
+\tablenote{Numerator: crashes with a driving error by the automated vehicle, a passenger door opened into traffic, or shared fault. Denominator: those crashes plus crashes with the other vehicle at fault. Whiskers are exact 95 percent intervals. The dashed line is the share expected if the automated vehicle's side erred as often as the other driver.}
+\end{figure}
+
+\subsection{Robustness}
+
+Table 3 collects the checks. The first block moves the doubtful categories, one at a time, to the automated vehicle's side. Adding passenger doors gives a ratio of \DoorR. Adding shared fault gives \SharedR. Adding the crashes we could not classify gives \UpperR. This last number treats every case that is not a clean error by the other driver as an error by the automated vehicle. It is \UpperInv{} times below the benchmark of one. A more extreme bound assumes that all \NWithheld{} withheld narratives also conceal an error by the automated vehicle. The ratio is then \ExtremeR.
+
+\begin{table}[t]
+\centering
+\caption{The Fault Ratio under Alternative Definitions and Samples}
+\footnotesize\setlength{\tabcolsep}{5pt}
+\input{generated/table3.tex}
+\tablenote{Crashes with the automated system driving at impact. $A$ is the number of crashes counted against the automated vehicle and $H$ the number with the other vehicle at fault. In the first block each row adds a category to $A$, cumulatively. The subsamples use the baseline definition. ``All doubtful cases'' are passenger doors, shared fault and unclassified crashes. ``Neither vehicle parked'' uses the pre-crash movement fields of the report; ``moving at impact'' uses the narrative.}
+\end{table}
+
+The second block looks at subsamples. Three are of particular interest.
+
+\textbf{Stationary vehicles.} Two-thirds of these crashes happen to an automated vehicle that is standing still, and a stationary vehicle seldom causes a crash. This is not a flaw in the comparison. Time spent at a red light or a curb is exposure, and human drivers spend it too. But automated vehicles may stand still more, or in worse places. If we keep only crashes in which the automated vehicle was moving, the ratio is \MovingR{} (\MovingRlo{} to \MovingRhi), and \MovingUpperR{} with every doubtful case added. These are conservative figures. The benchmark of one applies to all crashes; among human drivers too, the vehicle that is moving is more often the one at fault, so the benchmark for moving vehicles alone is above one.
+
+\textbf{The reporting rule.} For crashes before June 16, 2025, when every crash with any property damage was reportable, the ratio is \PreR. For crashes since, it is \PostR. The difference has a $p$-value of \PrePostP. Its sign is what the rule change predicts, since minor crashes in which the automated vehicle is struck have dropped out of the denominator, although the mix of firms also changed. Fast-track reports, whose criteria never depended on who struck whom, give \FastR{} over the whole period.
+
+\textbf{Severity and firms.} Among crashes with a reported injury, the automated system's driving was at fault in \InjuryA{} and the other driver in \InjuryH. With no human operator on board the ratio is \DriverlessR; with an operator on board but the system driving it is \OnBoardR. Waymo's ratio is \WaymoR{} and that of all other firms together is \NonWaymoR. The difference between Waymo and the rest is statistically significant ($p=\WaymoOtherP$), and it cautions against reading our result as a property of the technology in general.
+
+\subsection{Can the narratives be trusted?}
+
+The firms write the narratives, and a firm has every reason to describe a crash kindly. We cannot audit them against police reports or video. Four facts limit how much this can matter. First, the same narratives assign fault to the firm's own operators a third of the time. Second, most crashes leave little room for shading. In \AdsNStationary{} of \NAds{} crashes the narrative has the automated vehicle standing still, and in \StationaryAgreePct{} percent of those the report's separate pre-crash movement and speed fields say the same. Third, the fast-track crashes, which are the ones most likely to reach the police and the courts, show much the same ratio as the rest. Fourth, the bounds are wide enough to absorb a good deal of shading: if the true number of errors by the automated system were three times what we count, the ratio would be \TripleR. Fault, as we use it, is also a statement about causation as described, not about legal liability, which turns on local law and on facts we do not see.
+
+\section{Causing Crashes and Avoiding Them}
+
+The fault ratio compares errors made with errors suffered. A reader may instead want to know how often automated vehicles cause a crash per mile, relative to humans, and how often they are struck. Equation (5) gives both, once $I$ is known.
+
+\citet{teoh} compare police-reportable crashes of Waymo's driverless vehicles, per mile, with those of human drivers in the same areas and years. Their rate ratio is \IRR, with a 95 percent interval of \IRRlo{} to \IRRhi. We take this as $I$, and note that it covers all crashes, not only those between two vehicles, and a higher severity threshold than the Order's. Table 4 combines it with Waymo's fault share.
+
+\begin{table}[t]
+\centering
+\caption{Separating Errors from Avoidance}
+\footnotesize\setlength{\tabcolsep}{5pt}
+\input{generated/table4.tex}
+\tablenote{Waymo, crashes with the automated system driving at impact. The fault share $s$ is from Table 3 (baseline) or counts passenger doors, shared fault and unclassified crashes against the automated vehicle (upper bound). The involvement ratio $I$ is the police-reportable crash rate per mile of Waymo's driverless vehicles relative to human drivers, with its 95 percent interval, from \citet{teoh}; it is not estimated here. $\rho$ is the rate at which the automated vehicle causes a two-vehicle crash, and $\kappa$ the rate at which it is the victim of one, each relative to a human driver.}
+\end{table}
+
+With the baseline fault share, $\rho$ is \Rho: per mile, Waymo's vehicles cause one two-vehicle crash for every \RhoInv{} caused by the drivers around them. With every doubt resolved against the firm, $\rho$ is \RhoUpper, or one in \RhoUpperInv. For comparison, insurance claims data put Waymo's third-party liability claims per mile at 0.12 of the human rate for property damage and 0.08 for bodily injury \citep{dilillo}. Liability claims also cover pedestrians, cyclists and property, and they reflect legal liability rather than causation as we code it, so the two numbers need not agree. They are of the same order as our upper bound.
+
+The estimate of $\kappa$ is \Kap{} at baseline and \KapUpper{} at the upper bound. Waymo's vehicles are the victim of another driver's error about 60 percent as often per mile as a human would be. Put differently, they avoid something like \AvoidPct{} to \AvoidPctUpper{} percent of the crashes that the people around them would otherwise cause. This is not implausible. In simulated reconstructions of fatal crashes, the same system, placed in the role of the vehicle responding to another's error, avoided 82 percent of them \citep{scanlon}. And for the crash a victim can do least about, being struck from behind, \citet{teoh} report a rate ratio of \StruckRear, with an interval that just includes one.
+
+Two conclusions follow. The first concerns the fault ratio itself. Since $R=\rho/\kappa$ and $\kappa$ is below one, the fault ratio overstates how often automated vehicles cause crashes, by a factor of about \KapInv. Avoidance makes the simple statistic conservative. The second concerns the per-mile literature. An automated vehicle among human drivers cannot do much better than $I=\kappa/2$, however good it is, because it cannot stop others from hitting it. Of Waymo's remaining two-vehicle crashes, \WaymoS{} percent are its own. The rest are an externality that human drivers impose on it. One implication is that crash rates per mile for automated vehicles should fall as their share of traffic rises, with no change in the technology. In the model, two automated vehicles crash into each other at a rate $\rho\kappa$ relative to two humans, which the estimates in Table 4 put between \AllAv{} and \AllAvUpper. That extrapolation leans hard on the assumption that an automated vehicle avoids another's errors as well as it avoids a human's, and we would not push it far.
+
+\section{Conclusion}
+
+A crash between an automated vehicle and a human driver is a small natural experiment. Two drivers shared one situation, and one of them made the mistake. Counting who made it gives a measure of relative safety that needs no miles and no benchmark, because each crash supplies its own. In five years of federal crash reports, the human made the mistake \BaseHperA{} times for each time the automated system did, and \UpperInv{} times when every doubtful narrative is counted against it. When a person was driving the same vehicles, the ratio was within a factor of two of what the model predicts for a human.
+
+The measure has clear limits. It depends on narratives written by the firms. A fault field on the report form, or the release of the police reports that the form already asks about, would let others check them. It says nothing about pedestrians, cyclists or crashes with no second vehicle, where there is no counterpart to supply the exposure. And it describes the firms that file the reports, above all Waymo; the other firms together have a ratio about three times as high.
+
+Within those limits, the evidence answers the question that matters for policy. The danger in an encounter between an automated vehicle and a human driver comes overwhelmingly from the human.
+
+\singlespacing
+\begin{thebibliography}{99}
+\bibitem[Blincoe et al.(2023)]{blincoe} Blincoe, Lawrence, et al. 2023. \emph{The Economic and Societal Impact of Motor Vehicle Crashes, 2019 (Revised)}. Report DOT HS 813 403. Washington, DC: National Highway Traffic Safety Administration.
+\bibitem[Carr(1969)]{carr} Carr, Brian R. 1969. ``A Statistical Analysis of Rural Ontario Traffic Accidents Using Induced Exposure Data.'' \emph{Accident Analysis \& Prevention} 1 (4): 343--57.
+\bibitem[Di Lillo et al.(2024)]{dilillo} Di Lillo, Luigi, Tilia Gode, Xilin Zhou, John M. Scanlon, Rui Chen, and Trent Victor. 2024. ``Do Autonomous Vehicles Outperform Latest-Generation Human-Driven Vehicles? A Comparison to Waymo's Auto Liability Insurance Claims at 25 Million Miles.'' Working paper, Waymo LLC and Swiss Re.
+\bibitem[Dixit, Chand, and Nair(2016)]{dixit} Dixit, Vinayak V., Sai Chand, and Divya J. Nair. 2016. ``Autonomous Vehicles: Disengagements, Accidents and Reaction Times.'' \emph{PLoS ONE} 11 (12): e0168054.
+\bibitem[Favar\`o et al.(2017)]{favaro} Favar\`o, Francesca M., Nazanin Nader, Sky O. Eurich, Michelle Tripp, and Naresh Varadaraju. 2017. ``Examining Accident Reports Involving Autonomous Vehicles in California.'' \emph{PLoS ONE} 12 (9): e0184952.
+\bibitem[Jang(2026)]{jang} Jang, Doyeon. 2026. ``Where ADS Crashes Differ: A Harmonized Comparison Against Human Baselines.'' arXiv:2610.42121.
+\bibitem[Kusano et al.(2024)]{kusanoa} Kusano, Kristofer D., John M. Scanlon, Yin-Hsiu Chen, Timothy L. McMurry, Ruoshu Chen, Tilia Gode, and Trent Victor. 2024. ``Comparison of Waymo Rider-Only Crash Data to Human Benchmarks at 7.1 Million Miles.'' \emph{Traffic Injury Prevention} 25 (sup1): S66--S77.
+\bibitem[Kusano et al.(2025)]{kusanob} Kusano, Kristofer D., John M. Scanlon, Yin-Hsiu Chen, Timothy L. McMurry, Tilia Gode, and Trent Victor. 2025. ``Comparison of Waymo Rider-Only Crash Rates by Crash Type to Human Benchmarks at 56.7 Million Miles.'' \emph{Traffic Injury Prevention}. https://doi.org/10.1080/15389588.2025.2499887.
+\bibitem[Levitt and Porter(2001)]{levittporter} Levitt, Steven D., and Jack Porter. 2001. ``How Dangerous Are Drinking Drivers?'' \emph{Journal of Political Economy} 109 (6): 1198--1237.
+\bibitem[National Highway Traffic Safety Administration(2025)]{sgo} National Highway Traffic Safety Administration. 2025. \emph{Third Amended Standing General Order 2021-01: Incident Reporting for Automated Driving Systems and Level 2 Advanced Driver Assistance Systems}. Washington, DC.
+\bibitem[Pokorny and H{\o}ye(2022)]{pokorny} Pokorny, Petr, and Alena K. H{\o}ye. 2022. ``Descriptive Analysis of Reports on Autonomous Vehicle Collisions in California: January 2021--June 2022.'' \emph{Traffic Safety Research} 2: 000011.
+\bibitem[Scanlon et al.(2021)]{scanlon} Scanlon, John M., Kristofer D. Kusano, Tom Daniel, Christopher Alderson, Alexander Ogle, and Trent Victor. 2021. ``Waymo Simulated Driving Behavior in Reconstructed Fatal Crashes within an Autonomous Vehicle Operating Domain.'' \emph{Accident Analysis \& Prevention} 163: 106454.
+\bibitem[Stamatiadis and Deacon(1997)]{stamatiadis} Stamatiadis, Nikiforos, and John A. Deacon. 1997. ``Quasi-Induced Exposure: Methodology and Insight.'' \emph{Accident Analysis \& Prevention} 29 (1): 37--52.
+\bibitem[Templeton(2026)]{templeton} Templeton, Brad. 2026. ``Studying `Fault' in Robotaxi Crashes; Tesla's Not Getting Hit Enough.'' \emph{Forbes}, August 5.
+\bibitem[Teoh, Kidd, and Riexinger(2026)]{teoh} Teoh, Eric R., David G. Kidd, and Luke E. Riexinger. 2026. ``Rise of the Machines: Crash Experiences of Highly Automated Vehicles and Human Drivers.'' Preprint, Insurance Institute for Highway Safety.
+\bibitem[Thorpe(1964)]{thorpe} Thorpe, J. D. 1964. ``Calculating Relative Involvement Rates in Accidents without Determining Exposure.'' \emph{Australian Road Research} 2: 25--35.
+\end{thebibliography}
+
+\end{document}

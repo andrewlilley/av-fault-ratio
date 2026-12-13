@@ -1,0 +1,212 @@
+id,fault,mode,geometry,sv_moving,reason
+1a87dbc84bf780c,H,ads,sv_rear_ended,N,car hit rear of SV stopped in queue at red light
+9c542b98eb35e88,H,ads,sv_rear_ended,N,pickup rolled forward into rear of SV stopped at red
+33ab63487102c6a,H,ads,other,N,truck turning left swept its side into stopped SV
+3331a0e83bf5d6b,H,ads,other,N,SUV squeezed around stopped SV and clipped its rear corner
+aa443743268825d,H,ads,other,N,SUV changing lanes struck SV parked at curb
+878454aa879cc48,H,ads,other,N,car turning from alley sideswiped parked SV
+a2201a001fcc54d,H,ads,other,N,truck trailer turning right swept into stopped SV
+27673b8954d27c0,H,ads,other,N,turning truck cut wide and hit SV stopped at red
+9a66ef3e7c03c51,H,ads,sv_rear_ended,N,car hit rear of SV stopped yielding before left turn
+f58d325bece78b3,H,ads,other,N,oncoming fire truck sideswiped SV stopped to yield
+85b8b6408eea2a0,H,ads,other,N,passing bus sideswiped SV stopped for passenger dropoff
+e5ece9ed52c6255,H,ads,other,N,motorcycle hit another car's door then fell into stopped SV
+0368ea25cf26444,H,ads,backing_cp,N,car ahead reversed into SV stopped in queue
+6f28fc409d36924,A,ads,other,N,SV passenger opened door into passing motorcycle
+513a4876d6f7df2,B,ads,backing_cp,N,SV blocked garage access and car reversed into it
+91428dbd8d62b74,H,ads,other,N,speeding car crashed with SUV then veered into stopped SV
+a0a1657627490ce,H,ads,sv_rear_ended,N,inattentive minivan rear-ended SV stopping for simulated pickup
+16835e3fd4b2213,H,ads,backing_cp,N,SUV ahead reversed into stopped SV in parking lot
+958f8512e398c60,H,ads,other,N,car behind changed lanes and sideswiped stopped SV
+d06de901f3c18cb,H,ads,sv_rear_ended,N,car failed to stop and hit SV at stop sign
+438363c55b5eb24,H,ads,other,N,oncoming ambulance sideswiped SV stopped to yield
+fe0fd9933f671b3,H,ads,other,N,SUV crossed double yellow line into stopped SV
+ef4290890970796,H,ads,other,N,SUV passing on left clipped SV stopped at stop sign
+90198f7d6c26cf7,H,ads,sv_rear_ended,N,pickup hit rear of SV stopped for pedestrians
+4092827daacbd54,H,ads,other,N,van passing on left clipped SV parked in loading zone
+0a5ce28ee3fb168,H,ads,sv_rear_ended,N,SUV behind in same lane swerved left and struck SV rear corner
+92953b8c28a4f6c,H,ads,sv_rear_ended,N,third car pushed SUV into rear of stopped SV
+614b6690f9da766,H,ads,other,N,SUV passing on left clipped SV stopped curbside
+f9aa6814a8a22df,H,ads,other,N,oncoming van sideswiped SV stopped to yield on narrow street
+fcea4f53a914c75,H,ads,sv_rear_ended,N,pickup behind moved forward into rear of stopped SV
+dc7747d10f2aee0,H,ads,backing_cp,N,car ahead reversed into SV stopped at red light
+790af34ef6ca18a,H,ads,backing_cp,N,SUV ahead reversed into stopped SV
+26bc72f31433ff8,H,ads,sv_rear_ended,N,car hit rear of SV stopped at traffic light
+4eaed770154b229,H,ads,other,N,van passing on left clipped SV yielding at driveway exit
+7cf407372ae7b93,H,ads,other,N,SUV passing clipped SV parked in parking lot
+c0116c0a104d5d3,H,manual,backing_cp,N,bus reversed into stopped SV
+85694e67f3f1083,B,ads,other,N,SV pulled out around truck toward oncoming SUV which hit it stopped
+b83282f32aa9b0c,H,ads,other,N,speeding car swerved left into SV stopped at red
+9633af41c73e4ab,H,ads,backing_cp,N,car parallel parking reversed into parked SV
+23d6f58677eeb78,H,ads,sv_rear_ended,N,car hit rear of SV yielding at driveway exit
+5324faae959a1a5,H,ads,sv_rear_ended,N,SUV behind moved forward into SV stopped for emergency vehicle
+91dbd0213c29c0a,H,ads,sv_rear_ended,N,car from behind in same lane struck SV rear corner
+aae416a964f693a,H,ads,other,N,truck passing on right clipped SV stopped for passenger pickup
+ddb8d6f6705d53f,H,ads,other,N,truck passing on left clipped stopped SV
+6503d762b6d3edb,H,ads,sv_rear_ended,N,car hit rear of SV stopped at red light
+743a6c677a3a6f2,H,ads,other,N,oncoming SUV sideswiped SV stopped to yield on narrow street
+26fbd8338d4072c,H,ads,backing_cp,N,truck ahead reversed into stopped SV
+ae87c732ad0ea3c,B,ads,other,N,SV wedged into queue gap straddling lanes and SUV drove into it
+f055ebc4395a187,H,ads,sv_rear_ended,N,car behind moved forward into SV stopped at red
+507ca034d6ef5a6,H,ads,sv_rear_ended,N,following SUV hit SV stopped short of blocked intersection
+38814d25460b4e9,H,ads,backing_cp,N,SUV reversed out of driveway into stopped SV
+3a38766eb45c01c,H,ads,sv_rear_ended,N,SUV behind moved forward into SV stopped at red
+4a353641b80a151,A,ads,other,N,SV rider opened door into passing car
+034925e7c1a3566,B,ads,sv_rear_ended,N,SV stopped on green from signal uncertainty and car rear-ended it
+1dfe493f4f85e40,H,ads,sv_rear_ended,N,car hit rear of SV stopped yielding to reversing car
+d582818dfc3c40d,H,ads,other,N,truck turning left sideswiped SV stopped to yield
+ac181687dac1918,H,manual,sv_rear_ended,N,car hit rear of SV stopped for car exiting driveway
+1130e10f709f619,H,ads,sv_rear_ended,N,pickup behind moved forward into SV at stop sign
+9d9ea44aee989b1,H,ads,sv_rear_ended,N,car hit rear of SV stopped at stop sign
+69fffbcf0147ff7,H,ads,sv_rear_ended,N,SUV hit rear of SV stopped at red light
+d4c09da0782938d,H,ads,sv_rear_ended,N,SUV behind moved forward into SV waiting for traffic ahead
+f98d35e0b3e1650,H,ads,sv_rear_ended,N,car from behind struck rear of SV stopped in queue
+11907705768898a,H,ads,backing_cp,N,car reversing into parking space hit parked SV
+fc6ff844b94f122,H,ads,backing_cp,N,box truck reversed into stopped SV
+66d1c511765f08f,H,ads,other,N,oncoming pickup sideswiped SV stopped to yield on narrow street
+bfa704d30ec76ce,H,ads,other,Y,speeding car ran red light into SV proceeding on green
+99e19d155838197,H,ads,other,N,truck made wide right turn and trailer hit stopped SV
+1a4869776079d82,H,ads,other,N,oncoming pickup sideswiped SV stopped to yield
+ff7cbbd8a71abe7,H,ads,sv_rear_ended,N,car from behind changing lanes struck rear corner of stopped SV
+88117eda2bc6d2d,H,ads,other,N,oncoming truck trailer sideswiped SV stopped to yield
+aa3db3d3553a05e,H,ads,other,N,SUV passing on left sideswiped SV stopped at curb after dropoff
+2b65fb57cedb2be,H,ads,other,N,turning SUV squeezed between lanes and hit stopped SV
+a85a7c4da377987,H,ads,other,Y,SUV passing via oncoming lane clipped SV at stop sign
+8cf402e5af4ea00,H,ads,backing_cp,N,car ahead repeatedly reversed and hit stopped SV
+c26aa8dbe1df084,H,ads,backing_cp,N,car reversed into parked SV repeatedly
+7b6cae38fea58d6,H,ads,other,N,pickup passing in parking lot sideswiped stopped SV
+3f05768790632b1,H,ads,backing_cp,N,car reversing to parallel park hit parked SV
+11bd8f24c3d7821,H,ads,other,N,truck turning right swept its rear into stopped SV
+f2e0606b20a817f,H,ads,sv_rear_ended,N,SUV hit rear of SV stopped at stop sign then again
+09531ba31a1bd07,H,ads,other,N,oncoming pickup with trailer sideswiped SV stopped for pickup
+3cae49a5f1c9b2a,H,ads,sv_rear_ended,N,SUV hit rear of SV stopped in queue at red light
+02537566b199bb9,H,ads,other,N,truck trailer passing on left clipped SV stopped for pickup
+ee7410fb0a17f2e,H,ads,backing_cp,N,double parked van rolled back into stopped SV
+3fa95d09e7002f4,H,ads,other,N,passing truck sideswiped SV stopped for rider dropoff
+e3869c4ce666143,H,ads,sv_rear_ended,N,SUV behind moved forward into SV stopped for emergency vehicle
+9a2d351bc23d06b,H,ads,other,N,pickup pulling back into road sideswiped SV stopped for pickup
+8ff1bf6ed911ce0,H,ads,other,N,oncoming pickup sideswiped SV stopped to yield on narrow street
+2bd875cf276dd75,H,ads,sv_rear_ended,N,SUV behind moved forward into stopped SV waiting to change lanes
+5b8ba4f82548c4f,H,ads,backing_cp,N,pickup reversed into stopped SV
+fa6740d83180bda,H,ads,other,N,oncoming truck sideswiped SV stopped to yield on narrow street
+3f169a09f1a1430,H,ads,backing_cp,N,bus reversing to park hit stopped SV
+7b23fd753461e68,H,ads,sv_rear_ended,N,pickup parking behind bumped rear of parked SV
+1f3b28dc7a86591,H,ads,other,N,SUV changing lanes from adjacent lane struck rear of stopped SV
+11917cfd2b3d583,H,ads,sv_rear_ended,N,car behind moved forward into SV yielding before left turn
+090cb98f8f58358,H,ads,sv_rear_ended,N,car hit rear of SV stopped at stop sign
+2892d7d255db2c7,H,ads,backing_cp,N,SUV reversing out of stall hit stopped SV
+d03b66d1142a2bf,H,ads,backing_cp,N,pickup ahead reversed into stopped SV
+5f48e9152ed0078,B,ads,other,N,SV left stuck in oncoming lane and passing car clipped it
+e3ec3402e35a4b5,H,ads,sv_rear_ended,N,car hit rear of SV stopped in queue at red light
+c13b47e892af43d,H,ads,other,N,SUV behind changed lanes and sideswiped stopped SV
+e6ab23dde26e260,H,ads,backing_cp,N,SUV ahead rolled backwards into stopped SV
+9590144d946c2fa,H,ads,sv_rear_ended,N,car from behind changing lanes struck rear corner of stopped SV
+6685affb334da4f,H,ads,other,N,passing car sideswiped SV parked at curb
+49af5b61c59f419,H,ads,other,N,oncoming pickup sideswiped SV stopped to yield on narrow street
+7555ea7eda604d3,A,ads,other,N,SV door opened by its passenger into car pulling out
+eacd38d082d8a4d,H,ads,backing_cp,N,parked SUV ahead reversed into parked SV
+9e782aa378c2cf8,H,ads,other,N,car passing on left sideswiped SV stopped for pickup
+d197fef709e347f,H,ads,backing_cp,N,car reversing out of stall hit stopped SV
+5a1bd34a2ad2bc5,H,ads,other,N,oncoming SUV sideswiped SV stopped to yield on narrow street
+0a39c04c0350356,H,ads,other,N,oncoming pickup drove forward into front of stopped SV
+b06da15f7810658,H,ads,sv_rear_ended,N,van hit rear of SV that stopped for yellow arrow
+fe2407fd3ee875d,H,ads,other,N,truck trailer encroaching on turn lane sideswiped stopped SV
+16261e64b50feb6,H,ads,other,N,oncoming SUV clipped SV stopped to yield in narrow passage
+b40b429f23e7b28,H,ads,sv_rear_ended,N,pickup rear-ended SV stopped behind lead vehicle
+17f7075fd502f19,H,ads,backing_cp,N,car reversing out of driveway hit SV stopped for pickup
+2f360dacf644b0d,H,ads,other,N,oncoming pickup sideswiped SV parked at curb
+bf9de2111e05561,H,ads,other,N,SUV crossed double yellow to pass and sideswiped stopped SV
+f590a7b4f5be4d3,H,ads,other,N,oncoming SUV in SV lane drove into front of stopped SV
+49f1db49f8cd147,H,ads,other,N,wrong-way car hit front of stopped SV
+50423c969f57fbe,H,ads,sv_rear_ended,N,car behind drove into rear of SV stopped for pickup
+7afe13255ab9fe9,H,ads,sv_rear_ended,N,car behind moved forward into SV stopped at red
+c6d1326b44f09ea,H,ads,backing_cp,N,car ahead rolled backwards into stopped SV
+c2e8747368f98df,H,ads,other,N,speeding car turned wide the wrong way into stopped SV
+03744d24bf2c357,H,ads,other,N,car passing on left clipped SV stopped at stop sign
+2e6dcc2b1707998,H,ads,sv_rear_ended,N,other cars collided and one was pushed into stopped SV rear
+d7d97ff4b2b411a,H,ads,sv_rear_ended,N,SUV pushed car into rear of stopped SV
+6dd5489a060aecd,H,ads,sv_rear_ended,N,car hit rear of SV stopped at red light
+211c0979b29b3ef,H,ads,sv_rear_ended,N,pickup hit rear of SV stopped for debris in lane
+93d0bca88ebaf07,H,ads,other,N,turning truck trailer swept into SV stopped to yield
+375e3fe90e57fff,H,ads,sv_rear_ended,N,car hit rear of SV stopped for queue beyond intersection
+ef7b401fdbadc47,H,ads,other,N,SUV behind changed lanes and sideswiped stopped SV
+5a0f125df09bcce,H,ads,sv_rear_ended,N,SUV failed to stop and hit SV at yield sign
+d467f1a99590b12,H,ads,sv_rear_ended,N,car hit rear of SV stopped in queue at red light
+03d5dd9340f2d40,H,ads,other,N,oncoming car mirror clipped SV stopped to yield
+7372955dc2e63a2,H,ads,backing_cp,N,SUV ahead reversed into SV stopped in queue
+c945bf9a7866541,H,ads,backing_cp,N,tow truck reversed into stopped SV in parking lot
+acdefdc31f28d73,H,ads,other,N,trailing car passing on left struck SV yielding before left turn
+d03b4dcbf3cd3bd,H,ads,other,N,van passing on left clipped SV stopped in queue
+0e47f60f62fc6f7,A,ads,other,N,SV passenger opened door into passing pickup
+4b5b13895842c1b,H,ads,other,N,bus changing lanes sideswiped SV stopped in queue
+e0563b63e1a8347,H,ads,sv_rear_ended,N,car behind moved forward into SV stopped in traffic
+e890366425f92f4,H,ads,sv_rear_ended,N,car hit rear of SV stopped behind car yielding to ambulance
+44a3e9735d95629,H,ads,sv_rear_ended,N,SUV from behind struck rear of SV stopped at red
+4104ed1258e00d3,H,ads,other,N,minivan passing on left sideswiped SV parked for pickup
+67dc226c776f696,H,ads,other,N,passing car hit SV parked near curb for pickup
+ba688015f45ad22,H,ads,sv_rear_ended,N,pickup behind drove into rear of SV stopped at red
+46ade3c0cd750e5,H,ads,sv_rear_ended,N,car hit rear of SV stopped at red light
+5949ade35ee4e36,H,ads,other,N,garbage truck overlapping SV lane sideswiped stopped SV
+3c33745e4e0fa8b,H,ads,backing_cp,N,SUV ahead at curb reversed into parked SV
+915965fdc13a740,H,ads,other,N,police car passing clipped SV stopped for rider dropoff
+d79d6f7be18d89f,H,ads,other,N,truck turning left around SV swept into stopped SV
+83f223e7f8775af,H,ads,backing_cp,N,car ahead reversed fast into stopped SV twice
+798ecf194f8aecb,H,ads,sv_rear_ended,N,car hit rear of SV stopped at red light
+d624ad27f53c2c6,B,ads,sv_rear_ended,N,SV stopped in lane for a business sign and truck rear-ended it
+44ad2cb21ceeeb6,H,ads,sv_rear_ended,N,car from behind struck rear corner of SV stopped at red
+e7627b9d35a4230,H,ads,other,Y,SUV behind passed on left and swiped SV rear fender
+15a0aa27e76139f,H,ads,other,N,SUV merging left sideswiped SV stopped in queue
+f8477e7a2ff9e7c,H,ads,other,N,SUV passing on left swiped SV stopped for pickup
+b59f1d74abd787a,H,ads,sv_rear_ended,N,car hit rear of SV stopped at red light
+206217a4cc1cfa4,H,ads,backing_cp,N,pickup reversed in SV lane into stopped SV
+0d228d5bcb790d2,H,ads,other,N,oncoming truck clipped SV stopped to yield
+19a51639e962c66,H,ads,sv_rear_ended,N,car hit rear of SV stopped at red light
+72e764bd20c685a,H,ads,sv_rear_ended,N,SUV behind drove into rear of SV stopped for pickup
+a4b1d8f5658680c,H,ads,backing_cp,N,SUV ahead at curb reversed into parked SV
+ceedaf1e659d839,H,ads,other,N,turning car crossed double yellow and pushed another car into SV
+fc62e78e74a7a31,H,ads,sv_rear_ended,N,car from behind in same lane swerved and struck SV rear corner
+09e260ff04fde7e,H,ads,other,N,bus turning left crossed centre line into stopped SV
+1133293c787a8f2,H,ads,backing_cp,N,pickup reversed from driveway into parked SV
+8ce026066e22e1f,H,ads,sv_rear_ended,N,pickup hit rear of SV stopped at red light
+588c6d255f424b8,H,ads,backing_cp,N,disabled car rolled backwards into stopped SV
+6b59e700b92699f,H,ads,sv_rear_ended,N,car behind drove into SV stopped at pedestrian beacon crosswalk
+6038d41a0e9de1c,H,ads,other,N,car passing on left sideswiped SV stopped at curb for pickup
+910fc9a34852241,H,ads,other,N,oncoming truck sideswiped SV stopped to yield on narrow street
+c1bd19bcf8deb30,H,ads,sv_rear_ended,N,motorcycle hit rear of SV stopped at red light
+8193badb5cdde43,H,ads,other,N,oncoming SUV sideswiped SV stopped to yield
+462947832bd2caa,H,ads,sv_rear_ended,N,car struck rear bumper of SV stopped at red light
+191bbc2d74c32d0,B,ads,backing_cp,N,SV entered intersection beside turning truck and truck reversed into it
+127342ffb2f400a,H,ads,sv_rear_ended,N,SUV failed to stop and rear-ended SV stopped in traffic
+fafbadbfaa69a69,H,ads,backing_cp,N,car ahead reversed into stopped SV
+9f89b2726694260,H,ads,sv_rear_ended,N,SUV from behind in same lane swerved and struck SV rear corner
+5628c7d47cd45e9,H,ads,other,N,car crossed double yellow to pass and clipped stopped SV
+4e4a38ea028e125,H,ads,sv_rear_ended,N,car behind struck SV yielding at parking lot exit
+056481205af3d6b,H,ads,other,N,oncoming SUV drove from wrong lane into front of stopped SV
+075ba3c0b6ebb2a,H,ads,other,N,car maneuvering around stopped SV sideswiped it
+17a0138cad77b88,H,ads,other,N,car squeezed past on right and hit SV yielding before turn
+f5ef8226f63632b,H,ads,backing_cp,N,SUV cut in then reversed into stopped SV twice
+2bbc30ea7de3b1b,H,ads,other,N,SUV pulling out from shoulder hit SV yielding to pedestrians
+03b95c1cf4c1985,H,ads,sv_rear_ended,N,car hit rear of SV stopped in traffic
+e323ad117f0ef61,B,ads,other,N,SV stopped in intersection and crosswalk and turning motorcycle hit it
+6148b6bacbe478c,H,ads,other,N,box truck completing turn sideswiped SV stopped to yield
+6ed4ec06551d417,H,ads,other,N,pickup ran red light crashed then veered into stopped SV
+912fe10da529c31,H,ads,other,N,oncoming pickup sideswiped SV stopped to yield on narrow street
+7d1d8c6fbe521ce,H,ads,sv_rear_ended,N,car hit rear of SV stopped in queue at red light
+3250f12d8808f2a,H,ads,backing_cp,N,car reversing out of stall hit parked SV
+5665cd0476afae7,H,ads,sv_rear_ended,N,car hit rear of SV stopped at red light
+7d74fdd0779d0af,H,ads,sv_rear_ended,N,car hit rear of SV stopped in queue at red light
+3e4bdc3fd6cfce4,H,ads,sv_rear_ended,N,car hit rear of SV stopped at red light
+685d45728b86518,H,ads,other,N,SUV passing on left clipped SV yielding before left turn
+b90c9dd7320e24f,H,ads,sv_rear_ended,N,car hit rear of SV stopped at stop sign
+04975f9cbbbb0e2,H,ads,sv_rear_ended,N,SUV changing lanes pushed motorcycle into rear of stopped SV
+e65533d2253e434,H,ads,other,N,oncoming SUV sideswiped SV stopped for rider pickup
+2f23e4e3267584e,H,ads,backing_cp,N,reversing truck trailer hit SV stopped to yield
+9eeef5e864090ae,H,ads,sv_rear_ended,N,car from behind struck rear corner of SV stopped in queue
+9d871ee2ff7dfbb,A,ads,other,N,SV passenger opened door into passing bus
+306d290cb85c503,H,manual,backing_cp,N,tractor trailer ahead reversed into SV
+dc02c204228b8da,H,ads,other,N,SUV changing lanes across road struck stopped SV
+7cc5701d8d54ecb,H,ads,sv_rear_ended,N,car hit rear of SV stopped at red light
+76d67222293b2a7,H,ads,sv_rear_ended,N,car hit rear of SV stopped for pedestrian at stop sign
+3deea923dd70ef2,H,ads,sv_rear_ended,N,car behind drove into rear of SV stopped at red
+5ea054a03072b23,H,ads,other,N,car ran red light across SV path and hit stopped SV
+6c59fc757b5cd6f,H,ads,backing_cp,N,SUV unparking reversed into parked SV

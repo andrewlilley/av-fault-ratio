@@ -1,0 +1,23 @@
+\begin{tabular}{lccccc}
+\toprule
+ & $A$ & $H$ & Share $s$ & Fault ratio $R$ & 95\% interval \\
+\midrule
+Baseline: driving errors, sole fault & 58 & 2,102 & 0.027 & 0.028 & [0.021, 0.036] \\
+\multicolumn{6}{l}{\emph{Counting more against the automated vehicle}} \\
+\quad Add passenger-door crashes & 112 & 2,102 & 0.051 & 0.053 & [0.044, 0.064] \\
+\quad Add shared-fault crashes & 186 & 2,102 & 0.081 & 0.088 & [0.076, 0.103] \\
+\quad Add crashes that could not be classified & 194 & 2,102 & 0.084 & 0.092 & [0.079, 0.107] \\
+\multicolumn{6}{l}{\emph{Subsamples (baseline definition)}} \\
+\quad Automated vehicle moving at impact & 58 & 698 & 0.077 & 0.083 & [0.062, 0.109] \\
+\quad Moving at impact, all doubtful cases added & 87 & 698 & 0.111 & 0.125 & [0.099, 0.156] \\
+\quad Neither vehicle parked & 41 & 1,879 & 0.021 & 0.022 & [0.016, 0.030] \\
+\quad Crashes before 16 June 2025 & 15 & 854 & 0.017 & 0.018 & [0.010, 0.029] \\
+\quad Crashes from 16 June 2025 & 43 & 1,248 & 0.033 & 0.034 & [0.025, 0.047] \\
+\quad Fast-track reports only & 19 & 840 & 0.022 & 0.023 & [0.014, 0.036] \\
+\quad Any injury reported & 1 & 198 & 0.005 & 0.005 & [0.000, 0.028] \\
+\quad No human operator on board & 36 & 1,808 & 0.020 & 0.020 & [0.014, 0.028] \\
+\quad Operator on board, system driving & 20 & 286 & 0.065 & 0.070 & [0.042, 0.110] \\
+\quad Waymo & 37 & 1,798 & 0.020 & 0.021 & [0.014, 0.028] \\
+\quad All other firms & 21 & 304 & 0.065 & 0.069 & [0.042, 0.108] \\
+\bottomrule
+\end{tabular}

@@ -3,7 +3,7 @@
 Usage: python3 -I 03_analysis.py <data_dir> <out_dir>
 
 Reads  <data_dir>/incidents.csv, fault_codes_primary.csv, fault_codes_second_coder.csv
-Writes <out_dir>/numbers.tex (LaTeX macros), table1.tex ... table4.tex, tableA1.tex, tableB1.tex, tableC1.tex, figure1.pdf,
+Writes <out_dir>/numbers.tex (LaTeX macros), table1.tex ... table5.tex, tableA1.tex, tableB1.tex, tableC1.tex, tableC2.tex, figure1.pdf,
        and <data_dir>/analysis_sample.csv (one row per coded crash).
 
 Fault share  s = A / (A + H)   (A: automated vehicle at fault, H: other vehicle at fault)
@@ -56,6 +56,7 @@ m["year"] = m.date.str[:4]
 mvc = pd.read_csv(f"{D}/multi_vehicle_codes.csv", dtype=str, keep_default_na=False)
 assert mvc.id.is_unique and mvc.id.isin(m.id).all()
 assert set(mvc.av_position) <= {"first_pair", "later", "later_nocontact"}
+assert set(mvc.order) <= {"clear", "unclear"}  # unclear: contacts about simultaneous, order taken as narrated
 m["av_position"] = m.id.map(dict(zip(mvc.id, mvc.av_position))).fillna("two_vehicle")
 m["main_sample"] = ~m.av_position.isin(["later", "later_nocontact"])
 m.drop(columns=[c for c in m.columns if c == "Narrative"]).to_csv(f"{D}/analysis_sample.csv", index=False)
@@ -113,6 +114,7 @@ put("NMultiFirst", n(mall.av_position.eq("first_pair").sum()))
 put("NMultiLater", n(mall.av_position.isin(["later", "later_nocontact"]).sum()))
 put("NMultiNoContact", n(mall.av_position.eq("later_nocontact").sum()))
 put("NDropped", n(len(mall) - len(m)))
+put("DroppedPct", pct((len(mall) - len(m)) / len(mall)))
 _drop = mall[~mall.main_sample]
 put("NDroppedAds", n(_drop["mode"].eq("ads").sum()))
 put("NDroppedMan", n(_drop["mode"].eq("manual").sum()))
@@ -124,7 +126,7 @@ put("FirstMonth", pd.to_datetime(inc.date).min().strftime("%B %Y"))
 put("LastMonth", pd.to_datetime(inc.date).max().strftime("%B %Y"))
 put("ShareWaymoAll", pct(is_waymo(inc).mean(), 0))
 
-# ---------------------------------------------------------------- Table 1
+# ---------------------------------------------------------------- Tables 1 and 2
 def desc(d):
     return [("Waymo", d.waymo.mean()),
             ("No human operator on board", d.operator.eq("no human operator").mean()),
@@ -149,7 +151,53 @@ rows = ["\\begin{tabular}{lcc}", "\\toprule",
 for (lab, a), (_, b) in zip(desc(ads), desc(man)):
     rows.append(f"{lab} & {pct(a)} & {pct(b)} \\\\")
 rows += ["\\bottomrule", "\\end{tabular}"]
+open(f"{OUT}/table2.tex", "w").write("\n".join(rows) + "\n")
+# Tables 1 and C1: fault group and vehicle position for every coded crash
+mall["fgrp"] = np.select([mall.outcome.eq("av"), mall.outcome.eq("other"), mall.outcome.isin(["both", "door"])],
+                         ["A", "H", "S"], "U")
+_order = dict(zip(mvc.id, mvc.order))
+mall["config"] = np.select([mall.av_position.eq("two_vehicle"), mall.id.map(_order).eq("unclear"),
+                            mall.av_position.eq("first_pair")], ["two", "unclear", "first"], "later")
+cols1 = [mall[mall["mode"].eq("ads")], mall[mall["mode"].eq("manual")]]
+def pc(k, N):
+    v = 100 * k / N
+    return "$<$0.1" if 0 < v < 0.05 else f"{v:.1f}"
+def cell(mask_fn):
+    return " & ".join(f"{n(mask_fn(d).sum())} ({pc(mask_fn(d).sum(), len(d))})" for d in cols1)
+HEAD = ["\\begin{tabular}{lcc}", "\\toprule",
+        " & System driving & Operator driving \\\\", " & at impact & at impact \\\\", "\\midrule",
+        "\\multicolumn{3}{l}{\\emph{Number of crashes (percent of column total)}} \\\\"]
+FL = [("A", "Automated vehicle at fault"), ("H", "Other vehicle at fault"),
+      ("S", "Shared fault or passenger door"), ("U", "Fault could not be classified")]
+# Table 1: crashes between two vehicles only, by fault
+cols1 = [d[d.config.eq("two")] for d in cols1]
+rows = list(HEAD)
+for fg, fl in FL:
+    rows.append(f"{fl} & " + cell(lambda d, g=fg: d.fgrp.eq(g)) + " \\\\")
+rows.append("Total, two vehicles & " + " & ".join(f"{n(len(d))} (100.0)" for d in cols1) + " \\\\")
+rows += ["\\bottomrule", "\\end{tabular}"]
 open(f"{OUT}/table1.tex", "w").write("\n".join(rows) + "\n")
+# Table C1: every coded crash (main sample and dropped), by number of vehicles, position and fault
+cols1 = [mall[mall["mode"].eq("ads")], mall[mall["mode"].eq("manual")]]
+rows = list(HEAD)
+rows.append("Two vehicles & " + cell(lambda d: d.config.eq("two")) + " \\\\")
+rows.append("Three or more, automated vehicle one of the first two & " + cell(lambda d: d.config.eq("first")) + " \\\\")
+for fg, fl in FL:
+    rows.append(f"\\quad {fl} & " + cell(lambda d, g=fg: d.config.eq("first") & d.fgrp.eq(g)) + " \\\\")
+rows.append("Three or more, automated vehicle later in the chain & " + cell(lambda d: d.config.eq("later")) + " \\\\")
+rows.append("Three or more, order of vehicles unclear & " + cell(lambda d: d.config.eq("unclear")) + " \\\\")
+rows.append("Three or more, total & " + cell(lambda d: d.config.ne("two")) + " \\\\")
+rows.append("Total & " + " & ".join(f"{n(len(d))} (100.0)" for d in cols1) + " \\\\")
+rows += ["\\bottomrule", "\\end{tabular}"]
+open(f"{OUT}/tableC1.tex", "w").write("\n".join(rows) + "\n")
+assert mall[mall.config.isin(["later", "unclear"])].fgrp.eq("H").all()
+assert not mall[mall.config.eq("unclear")].main_sample.any()
+for cfg, tag in [("two", "Two"), ("first", "First"), ("later", "Later"), ("unclear", "Unclear")]:
+    put(f"Cfg{tag}AllPct", pct(mall.config.eq(cfg).mean()))
+    put(f"Cfg{tag}AllN", n(mall.config.eq(cfg).sum()))
+    for fg in "AHSU":
+        put(f"Cfg{tag}{fg}AllPct", pct((mall.config.eq(cfg) & mall.fgrp.eq(fg)).mean(), 2))
+        put(f"Cfg{tag}{fg}AllN", n((mall.config.eq(cfg) & mall.fgrp.eq(fg)).sum()))
 dd = dict(desc(ads))
 put("AdsShareWaymo", pct(dd["Waymo"], 0))
 put("AdsShareNoOperator", pct(dd["No human operator on board"], 0))
@@ -162,7 +210,7 @@ put("AdsNRearEnds", n(ads.geometry.eq("sv_rear_ends").sum()))
 put("AdsNStationary", n(ads.sv_moving.eq("N").sum()))
 put("AdsNMoving", n(ads.sv_moving.eq("Y").sum()))
 
-# ---------------------------------------------------------------- Table 2
+# ---------------------------------------------------------------- Table 3
 order = [("other", "Other vehicle at fault"), ("av", "Automated vehicle at fault, driving error"),
          ("door", "Automated vehicle at fault, passenger door"),
          ("both", "Both at fault"), ("unclear", "Cannot tell")]
@@ -192,8 +240,8 @@ rows = ["\\begin{tabular}{lcccc}", "\\toprule"]
 rows += t2panel(["System driving at impact", "Operator driving at impact"], [ads, man], False)
 rows += ["\\bottomrule", "\\end{tabular}"]
 ba, bm = share(ads), share(man)
-open(f"{OUT}/table2.tex", "w").write("\n".join(rows) + "\n")
-# Appendix table: the first pair of columns of Table 2, for Waymo and for all other firms
+open(f"{OUT}/table3.tex", "w").write("\n".join(rows) + "\n")
+# Appendix table: the first pair of columns of Table 3, for Waymo and for all other firms
 rows = ["\\begin{tabular}{lcccc}", "\\toprule"]
 rows += t2panel(["Waymo", "All other firms"], [wa, nwa], True)
 rows += ["\\bottomrule", "\\end{tabular}"]
@@ -211,7 +259,7 @@ put("ManOverAds", f"{bm['R']/ba['R']:.0f}")
 ct = [[ba["a"], ba["h"]], [bm["a"], bm["h"]]]
 put("ManVsAdsP", f"{stats.fisher_exact(ct)[1]:.1e}".replace("e-", "\\times 10^{-") + "}")
 
-# ---------------------------------------------------------------- Table 3
+# ---------------------------------------------------------------- Table 4
 AV_ALL = ("av", "door")
 specs = [
  ("Baseline: driving errors, sole fault", ads, ("av",), ("av", "other")),
@@ -240,7 +288,7 @@ for lab, d, num, den in specs:
     ind = "" if lab.startswith("Baseline") else "\\quad "
     rows.append(f"{ind}{lab} & {n(r['a'])} & {n(r['h'])} & {f2(r['s'],3)} & {f2(r['R'],3)} & [{f2(r['Rlo'],3)}, {f2(r['Rhi'],3)}] \\\\")
 rows += ["\\bottomrule", "\\end{tabular}"]
-open(f"{OUT}/table3.tex", "w").write("\n".join(rows) + "\n")
+open(f"{OUT}/table4.tex", "w").write("\n".join(rows) + "\n")
 T3["Waymo"], T3["All other firms"] = share(wa), share(nwa)   # printed in the appendix table
 def put3(prefix, lab):
     r = T3[lab]
@@ -414,7 +462,7 @@ for panel, mode in [("Panel A. System driving at impact", "ads"), ("Panel B. Ope
     if mode == "ads":
         rows.append("\\midrule")
 rows += ["\\bottomrule", "\\end{tabular}"]
-open(f"{OUT}/tableC1.tex", "w").write("\n".join(rows) + "\n")
+open(f"{OUT}/tableC2.tex", "w").write("\n".join(rows) + "\n")
 for tag, lab in [("Two", variants[1][0]), ("AllMulti", variants[2][0])]:
     r, u = CV[("ads", lab)]
     put(f"{tag}R", f2(r["R"], 3)); put(f"{tag}Rlo", f2(r["Rlo"], 3)); put(f"{tag}Rhi", f2(r["Rhi"], 3))
@@ -430,7 +478,7 @@ put("NDouble", n(len(j))); put("AgreePct", pct(po)); put("Kappa", f2((po - pe) /
 put("NDisagree", n((j.fault_1 != j.fault_2).sum()))
 put("ModeAgreePct", pct((j.mode_1 == j.mode_2).mean(), 0))
 
-# ---------------------------------------------------------------- calibration (Table 4)
+# ---------------------------------------------------------------- calibration (Table 5)
 w, wu = T3["Waymo"], share(wa, DOUBT, DOUBT + ("other",))
 rows = ["\\begin{tabular}{lcccc}", "\\toprule",
         " & Fault share & Involvement & Error rate & Victim rate \\\\",
@@ -439,7 +487,7 @@ for lab, r in [("Baseline fault share", w), ("Upper-bound fault share", wu)]:
     for irr, tag in [(IRR, ""), (IRR_LO, " (lower)"), (IRR_HI, " (upper)")]:
         rows.append(f"{lab if tag=='' else ''} & {f2(r['s'],3) if tag=='' else ''} & {f2(irr)}{tag} & {f2(2*r['s']*irr,3)} & {f2(2*(1-r['s'])*irr)} \\\\")
 rows += ["\\bottomrule", "\\end{tabular}"]
-open(f"{OUT}/table4.tex", "w").write("\n".join(rows) + "\n")
+open(f"{OUT}/table5.tex", "w").write("\n".join(rows) + "\n")
 put("IRR", f2(IRR)); put("IRRlo", f2(IRR_LO)); put("IRRhi", f2(IRR_HI)); put("StruckRear", f2(STRUCK_REAR))
 put("WaymoUpperS", pct(wu["s"])); put("WaymoUpperR", f2(wu["R"], 3))
 put("Rho", f2(2*w["s"]*IRR, 3)); put("Kap", f2(2*(1-w["s"])*IRR))

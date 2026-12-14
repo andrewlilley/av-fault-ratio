@@ -14,14 +14,17 @@ Run `sh run_all.sh` to rebuild the pdf from the raw files.
   second, independent pass on 150 crashes.
 - `data/fault_codes_primary.csv`, `data/fault_codes_second_coder.csv`: merged classifications,
   built by `code/02_merge_fault_codes.py`.
-- `data/analysis_sample.csv`: the 2,460 classified crashes with the outcome used in the paper.
+- `data/multi_vehicle_codes.csv`: the 121 crashes with more than two vehicles, read from the
+  narratives, and whether the automated vehicle was one of the first two vehicles involved.
+- `data/analysis_sample.csv`: the 2,460 classified crashes with the outcome used in the paper;
+  `main_sample` marks the 2,364 in which the automated vehicle was one of the first two vehicles.
 
 ## Code
 
 1. `code/01_build_incidents.py` reads the two NHTSA files and keeps one row per crash.
 2. `code/02_merge_fault_codes.py` merges and validates the classifications.
 3. `code/03_analysis.py` writes `paper/generated/numbers.tex` (every number quoted in the text),
-   `table1.tex` to `table4.tex`, `tableA1.tex`, `tableB1.tex` and `figure1.pdf`.
+   `table1.tex` to `table4.tex`, `tableA1.tex`, `tableB1.tex`, `tableC1.tex` and `figure1.pdf`.
 
 `code/fault_coding_rubric.md` is the written rubric the classifier applied.
 

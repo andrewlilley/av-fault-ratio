@@ -3,7 +3,7 @@
 Usage: python3 -I 03_analysis.py <data_dir> <out_dir>
 
 Reads  <data_dir>/incidents.csv, fault_codes_primary.csv, fault_codes_second_coder.csv
-Writes <out_dir>/numbers.tex (LaTeX macros), table1.tex ... table4.tex, tableA1.tex, tableB1.tex, figure1.pdf,
+Writes <out_dir>/numbers.tex (LaTeX macros), table1.tex ... table4.tex, tableA1.tex, tableB1.tex, tableC1.tex, figure1.pdf,
        and <data_dir>/analysis_sample.csv (one row per coded crash).
 
 Fault share  s = A / (A + H)   (A: automated vehicle at fault, H: other vehicle at fault)
@@ -46,7 +46,21 @@ def is_waymo(d):
 m["waymo"] = is_waymo(m)
 m["neither_parked"] = m["SV Pre-Crash Movement"].ne("Parked") & m["CP Pre-Crash Movement"].ne("Parked")
 m["year"] = m.date.str[:4]
+
+# Crashes with more than two vehicles, read from the narratives (data/multi_vehicle_codes.csv).
+# av_position: first_pair = the automated vehicle was party to the first contact;
+# later = the first contact was between two other vehicles and the automated vehicle was struck after;
+# later_nocontact = the first contact was between two other vehicles and the automated vehicle was not struck.
+# Every crash not listed is a two-vehicle crash. The main sample keeps a crash only if the automated
+# vehicle was one of the first two vehicles involved.
+mvc = pd.read_csv(f"{D}/multi_vehicle_codes.csv", dtype=str, keep_default_na=False)
+assert mvc.id.is_unique and mvc.id.isin(m.id).all()
+assert set(mvc.av_position) <= {"first_pair", "later", "later_nocontact"}
+m["av_position"] = m.id.map(dict(zip(mvc.id, mvc.av_position))).fillna("two_vehicle")
+m["main_sample"] = ~m.av_position.isin(["later", "later_nocontact"])
 m.drop(columns=[c for c in m.columns if c == "Narrative"]).to_csv(f"{D}/analysis_sample.csv", index=False)
+mall = m
+m = mall[mall.main_sample].copy()
 
 NUM = {}
 def put(k, v):
@@ -92,7 +106,17 @@ put("NOtherPartner", n(inc.partner.eq("other or unknown").sum()))
 put("NVehicleADS", n(len(vehads)))
 put("NWithheld", n(vehads.cbi.eq("True").sum()))
 put("NWithheldTopFirm", n(vehads[vehads.cbi.eq("True")]["Reporting Entity"].value_counts().iloc[0]))
-put("NCoded", n(len(m)))
+put("NCoded", n(len(mall)))
+put("NMain", n(len(m)))
+put("NMulti", n(mall.av_position.ne("two_vehicle").sum()))
+put("NMultiFirst", n(mall.av_position.eq("first_pair").sum()))
+put("NMultiLater", n(mall.av_position.isin(["later", "later_nocontact"]).sum()))
+put("NMultiNoContact", n(mall.av_position.eq("later_nocontact").sum()))
+put("NDropped", n(len(mall) - len(m)))
+_drop = mall[~mall.main_sample]
+put("NDroppedAds", n(_drop["mode"].eq("ads").sum()))
+put("NDroppedMan", n(_drop["mode"].eq("manual").sum()))
+put("NDroppedOther", n(_drop.outcome.eq("other").sum()))
 put("NAds", n(len(ads)))
 put("NManual", n(len(man)))
 put("NModeUnclear", n(m["mode"].eq("unclear").sum()))
@@ -118,7 +142,8 @@ rows = ["\\begin{tabular}{lcc}", "\\toprule",
         f"Distinct crashes & \\multicolumn{{2}}{{c}}{{{n(len(inc))}}} \\\\",
         f"\\quad with another motor vehicle & \\multicolumn{{2}}{{c}}{{{n(len(veh))}}} \\\\",
         f"\\quad and system engaged within 30 seconds & \\multicolumn{{2}}{{c}}{{{n(len(vehads))}}} \\\\",
-        f"\\quad and narrative not withheld & \\multicolumn{{2}}{{c}}{{{n(len(m))}}} \\\\",
+        f"\\quad and narrative not withheld & \\multicolumn{{2}}{{c}}{{{n(len(mall))}}} \\\\",
+        f"\\quad and automated vehicle one of the first two vehicles & \\multicolumn{{2}}{{c}}{{{n(len(m))}}} \\\\",
         f"Crashes by who was driving at impact & {n(len(ads))} & {n(len(man))} \\\\",
         "\\midrule", "\\multicolumn{3}{l}{\\emph{Panel B. Share of crashes (percent)}} \\\\"]
 for (lab, a), (_, b) in zip(desc(ads), desc(man)):
@@ -357,6 +382,44 @@ put("AvInjury", n(av.injury.eq("True").sum()))
 put("TripleR", f2(3*ba["a"]/ba["h"], 3))
 stat = ads[ads.sv_moving.eq("N")]
 put("StationaryAgreePct", pct(stat.sv_stationary.eq("True").mean(), 0))
+
+# ---------------------------------------------------------------- Appendix C: crashes with more than two vehicles
+# How the multi-vehicle crashes were found (Appendix C). These counts describe the reading of the
+# narratives and are NOT computed here: 488 narratives flagged by three keyword screens were read in
+# full, and a random sample of 120 of the remaining 1,972 was read for contacts with a third vehicle.
+N_SCREEN_READ, N_RANDOM, N_RANDOM_FOUND, N_UNREAD = 488, 120, 0, 1972
+miss_hi = 1 - 0.05 ** (1 / N_RANDOM)   # one-sided 95 percent upper bound with none found
+put("NScreenRead", n(N_SCREEN_READ)); put("NRandomRead", n(N_RANDOM)); put("NUnread", n(N_UNREAD))
+put("MissHiPct", pct(miss_hi)); put("MissHiN", n(round(miss_hi * N_UNREAD)))
+mads = mall[mall["mode"].eq("ads")]
+mfirst = mads[mads.av_position.eq("first_pair")]
+mlater = mads[mads.av_position.isin(["later", "later_nocontact"])]
+put("NMultiFirstAds", n(len(mfirst))); put("NMultiFirstAdsA", n(mfirst.outcome.eq("av").sum()))
+put("NMultiFirstAdsH", n(mfirst.outcome.eq("other").sum()))
+_fs = share(mfirst); put("MultiFirstS", pct(_fs["s"]))
+put("NMultiLaterAds", n(len(mlater))); put("NMultiLaterAdsH", n(mlater.outcome.eq("other").sum()))
+variants = [("Main sample: automated vehicle one of the first two", m),
+            ("Two-vehicle crashes only", m[m.av_position.eq("two_vehicle")]),
+            ("All crashes with more than two vehicles added back", mall)]
+rows = ["\\begin{tabular}{lccccc}", "\\toprule",
+        " & Crashes & $A$ & $H$ & Fault ratio & 95 percent interval \\\\", "\\midrule"]
+CV = {}
+for panel, mode in [("Panel A. System driving at impact", "ads"), ("Panel B. Operator driving at impact", "manual")]:
+    rows.append(f"\\multicolumn{{6}}{{l}}{{\\emph{{{panel}}}}} \\\\")
+    for lab, d in variants:
+        dd_ = d[d["mode"].eq(mode)]
+        r = share(dd_)
+        CV[(mode, lab)] = (r, share(dd_, DOUBT, DOUBT + ("other",)))
+        rows.append(f"{lab} & {n(len(dd_))} & {n(r['a'])} & {n(r['h'])} & {f2(r['R'], 3)} & [{f2(r['Rlo'], 3)}, {f2(r['Rhi'], 3)}] \\\\")
+    if mode == "ads":
+        rows.append("\\midrule")
+rows += ["\\bottomrule", "\\end{tabular}"]
+open(f"{OUT}/tableC1.tex", "w").write("\n".join(rows) + "\n")
+for tag, lab in [("Two", variants[1][0]), ("AllMulti", variants[2][0])]:
+    r, u = CV[("ads", lab)]
+    put(f"{tag}R", f2(r["R"], 3)); put(f"{tag}Rlo", f2(r["Rlo"], 3)); put(f"{tag}Rhi", f2(r["Rhi"], 3))
+    put(f"{tag}UpperR", f2(u["R"], 3))
+    put(f"{tag}ManR", f2(CV[("manual", lab)][0]["R"]))
 
 # ---------------------------------------------------------------- second coder
 j = cod.merge(sec, on="id", suffixes=("_1", "_2"))

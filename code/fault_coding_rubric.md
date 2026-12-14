@@ -57,3 +57,21 @@ if it had been moving just before). `Y` if moving at any speed. Use `U` if the n
 
 A short plain reason for the fault code, in your own words, for example `other car ran red light` or
 `SV turned left across oncoming car`.
+
+
+## Crashes with more than two vehicles (`data/multi_vehicle_codes.csv`)
+
+The report form has no field for the number of vehicles or the order of contacts, so both are read
+from the narrative.
+
+- A crash involves more than two vehicles when more than two vehicles made contact in the same
+  sequence of events. Parked vehicles count. A towed vehicle and the vehicle towing it count as
+  one. Vehicles that were nearby but made no contact, a separate earlier crash, and pedestrians,
+  animals or fixed objects do not count. The same vehicle striking the automated vehicle twice is
+  a two-vehicle crash.
+- `first_pair`: the automated vehicle was party to the first contact. Kept in the main sample.
+- `later`: the first contact was between two other vehicles, and the automated vehicle was struck
+  after it. Dropped from the main sample.
+- `later_nocontact`: the first contact was between two other vehicles and the automated vehicle was
+  not struck. Dropped from the main sample.
+- When two contacts occurred at about the same time, the order given in the narrative is used.
